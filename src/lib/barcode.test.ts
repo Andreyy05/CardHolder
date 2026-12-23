@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   computeGS1CheckDigit,
+  detectBarcodeFormat,
   formatCardNumberDisplay,
   mapZxingFormat,
   validateBarcodeValue,
@@ -121,5 +122,15 @@ describe('formatCardNumberDisplay & mapZxingFormat', () => {
     expect(mapZxingFormat(11)).toBe('qrcode');
     expect(mapZxingFormat(14)).toBe('upca');
     expect(mapZxingFormat(999)).toBe('code128');
+  });
+
+  it('auto-detects the right barcode format from user input', () => {
+    expect(detectBarcodeFormat('4006381333931')).toBe('ean13');
+    expect(detectBarcodeFormat('96385074')).toBe('ean8');
+    expect(detectBarcodeFormat('036000291452')).toBe('upca');
+    expect(detectBarcodeFormat('999888777666555')).toBe('code128');
+    expect(detectBarcodeFormat('https://lidl.cz/card/123')).toBe('qrcode');
+    expect(detectBarcodeFormat('123456', 'qrcode')).toBe('qrcode');
+    expect(detectBarcodeFormat('')).toBe('none');
   });
 });

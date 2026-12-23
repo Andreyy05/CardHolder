@@ -133,6 +133,58 @@ export function isSquareBarcode(format: BarcodeFormat): boolean {
   return format === 'qrcode' || format === 'datamatrix';
 }
 
+/**
+ * Automatically chooses the best barcode format for a user-entered value so users
+ * don't have to know barcode standards (EAN-13 vs Code 128 vs QR).
+ */
+export function detectBarcodeFormat(
+  rawValue: string,
+  preferredFormat?: BarcodeFormat
+): BarcodeFormat {
+  const trimmed = rawValue.trim();
+  if (!trimmed) {
+    return preferredFormat === 'none' ? 'none' : 'none';
+  }
+
+  // Respect explicit 2D preference (e.g. Lidl Plus / Kaufland / Albert QR)
+  if (preferredFormat === 'qrcode' || preferredFormat === 'datamatrix' || preferredFormat === 'pdf417') {
+    return preferredFormat;
+  }
+
+  // URLs, multiline text, very long strings, or non-ASCII text -> QR code
+  if (
+    /^https?:\/\//i.test(trimmed) ||
+    trimmed.length > 40 ||
+    !/^[\x20-\x7E]+$/.test(trimmed)
+  ) {
+    return 'qrcode';
+  }
+
+  const digits = trimmed.replace(/[\s-]+/g, '');
+
+  // If store prefers a specific 1D numeric standard and the value matches it cleanly, keep it
+  if (
+    (preferredFormat === 'ean13' || preferredFormat === 'ean8' || preferredFormat === 'upca') &&
+    validateBarcodeValue(trimmed, preferredFormat).valid
+  ) {
+    return preferredFormat;
+  }
+
+  // Exact valid check-digit matches for standard retail barcodes
+  if (/^\d{13}$/.test(digits) && validateBarcodeValue(digits, 'ean13').valid) {
+    return 'ean13';
+  }
+  if (/^\d{8}$/.test(digits) && validateBarcodeValue(digits, 'ean8').valid) {
+    return 'ean8';
+  }
+  if (/^\d{12}$/.test(digits) && validateBarcodeValue(digits, 'upca').valid) {
+    return 'upca';
+  }
+
+  // Code 128 handles any other numeric or ASCII loyalty card number reliably
+  return 'code128';
+}
+
 export function formatCardNumberDisplay(number: string, format: BarcodeFormat): string {
   const clean = number.trim();
   if (format === 'ean13' && /^\d{13}$/.test(clean)) {
