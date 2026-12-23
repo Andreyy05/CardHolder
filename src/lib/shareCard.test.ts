@@ -32,9 +32,12 @@ describe('single-card QR sharing', () => {
     expect(decodeSharedCard(`${SHARE_CARD_PREFIX}!!!invalid`)).toBeNull();
   });
 
-  it('provides valid Czech store templates', () => {
-    expect(CZECH_STORE_TEMPLATES.length).toBeGreaterThanOrEqual(15);
+  it('provides valid Czech store templates with unique IDs', () => {
+    expect(CZECH_STORE_TEMPLATES.length).toBeGreaterThanOrEqual(75);
+    const ids = new Set<string>();
     for (const tpl of CZECH_STORE_TEMPLATES) {
+      expect(ids.has(tpl.id)).toBe(false);
+      ids.add(tpl.id);
       expect(tpl.name.length).toBeGreaterThan(0);
       expect(tpl.color).toMatch(/^#[0-9a-fA-F]{6}$/);
       expect(tpl.defaultTag.length).toBeGreaterThan(0);
