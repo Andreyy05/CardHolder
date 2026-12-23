@@ -12,19 +12,19 @@
 
 html {
   -webkit-tap-highlight-color: transparent;
-  background-color: #f5f4f0;
-  color: #18181b;
+  background-color: #f2f2f7;
+  color: #000000;
 }
 
 html.dark {
-  background-color: #0b0b0d;
-  color: #f4f4f5;
+  background-color: #000000;
+  color: #ffffff;
 }
 
 body {
   margin: 0;
   min-height: 100dvh;
-  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
   overscroll-behavior-y: none;
 }
@@ -37,8 +37,26 @@ dialog:modal {
 dialog::backdrop {
   overflow: hidden;
   overscroll-behavior: contain;
-  background: rgba(9, 9, 11, 0.55);
-  backdrop-filter: blur(4px);
+  background: rgba(0, 0, 0, 0.58);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+/* iOS frosted liquid glass surfaces */
+.ios-glass {
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(28px) saturate(190%);
+  -webkit-backdrop-filter: blur(28px) saturate(190%);
+  box-shadow:
+    0 10px 32px -6px rgba(0, 0, 0, 0.14),
+    inset 0 0.5px 0 rgba(255, 255, 255, 0.9);
+}
+
+html.dark .ios-glass {
+  background: rgba(34, 34, 38, 0.72);
+  box-shadow:
+    0 14px 36px -6px rgba(0, 0, 0, 0.75),
+    inset 0 0.5px 0 rgba(255, 255, 255, 0.16);
 }
 
 .pt-safe {

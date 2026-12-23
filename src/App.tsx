@@ -164,7 +164,7 @@ export function App() {
   };
 
   return (
-    <div className="min-h-dvh bg-[#f5f4f0] text-zinc-900 dark:bg-[#0b0b0d] dark:text-zinc-100">
+    <div className="min-h-dvh bg-[#f2f2f7] text-black dark:bg-black dark:text-white">
       <main>
         {activeTab === 'home' ? (
           <HomePage
