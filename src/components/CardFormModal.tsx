@@ -1,9 +1,20 @@
 import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Camera, Check, ImagePlus, ImageUp, Plus, Trash2, X } from 'lucide-react';
+import {
+  Camera,
+  Check,
+  ChevronDown,
+  ImagePlus,
+  ImageUp,
+  Plus,
+  SlidersHorizontal,
+  Trash2,
+  X,
+} from 'lucide-react';
 import type { BarcodeFormat, Card, NewCardInput } from '../db';
 import {
   BARCODE_FORMATS,
+  detectBarcodeFormat,
   mapZxingFormat,
   validateBarcodeValue,
 } from '../lib/barcode';
@@ -39,7 +50,8 @@ export function CardFormModal({
   const { lang, t } = useI18n();
   const [name, setName] = useState('');
   const [number, setNumber] = useState('');
-  const [format, setFormat] = useState<BarcodeFormat>('ean13');
+  const [formatOverride, setFormatOverride] = useState<BarcodeFormat | 'auto'>('auto');
+  const [preferredFormat, setPreferredFormat] = useState<BarcodeFormat | undefined>(undefined);
   const [color, setColor] = useState(CARD_COLORS[0].hex);
   const [notes, setNotes] = useState('');
   const [tags, setTags] = useState<string[]>([]);
@@ -50,6 +62,7 @@ export function CardFormModal({
   const [frontPreviewUrl, setFrontPreviewUrl] = useState<string | null>(null);
   const [backPreviewUrl, setBackPreviewUrl] = useState<string | null>(null);
   const [compressingSide, setCompressingSide] = useState<'front' | 'back' | null>(null);
+  const [moreOpen, setMoreOpen] = useState(false);
 
   const [submitted, setSubmitted] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -65,7 +78,8 @@ export function CardFormModal({
     if (!open) return;
     setName(initialCard?.name ?? '');
     setNumber(initialCard?.number ?? '');
-    setFormat(initialCard?.format ?? 'ean13');
+    setFormatOverride(initialCard ? initialCard.format : 'auto');
+    setPreferredFormat(initialCard?.format);
     setColor(initialCard?.color ?? CARD_COLORS[0].hex);
     setNotes(initialCard?.notes ?? '');
     setTags(initialCard?.tags ?? []);
@@ -73,6 +87,7 @@ export function CardFormModal({
     setTemplateQuery('');
     setFrontImage(initialCard?.frontImage);
     setBackImage(initialCard?.backImage);
+    setMoreOpen(Boolean(initialCard));
     setSubmitted(false);
     setSaving(false);
     setScanNotice(null);
@@ -99,20 +114,34 @@ export function CardFormModal({
     return () => URL.revokeObjectURL(url);
   }, [backImage]);
 
-  const validation = validateBarcodeValue(number, format);
-  const showNumberError =
-    format !== 'none' && (submitted || number.trim().length > 0) && !validation.valid;
+  const hasPhotos = Boolean(frontImage || backImage);
+  const effectiveFormat: BarcodeFormat =
+    formatOverride === 'auto'
+      ? detectBarcodeFormat(number, preferredFormat)
+      : formatOverride;
+
+  const validation = validateBarcodeValue(number, effectiveFormat);
+  const needsNumberOrPhoto =
+    formatOverride === 'auto' && !number.trim() && !hasPhotos;
+  const showManualFormatError =
+    formatOverride !== 'auto' &&
+    effectiveFormat !== 'none' &&
+    (submitted || number.trim().length > 0) &&
+    !validation.valid;
+  const showEmptyNumberError = submitted && needsNumberOrPhoto;
   const showNameError = submitted && !name.trim();
 
-  const selectedFormatInfo = BARCODE_FORMATS.find((f) => f.id === format);
   const presetTags = lang === 'en' ? PRESET_TAGS_EN : PRESET_TAGS_CS;
+  const effectiveFormatLabel =
+    BARCODE_FORMATS.find((f) => f.id === effectiveFormat)?.label ?? effectiveFormat;
 
   const applyScannedResult = (detectedValue: string, detectedFormat: BarcodeFormat) => {
     const shared = decodeSharedCard(detectedValue);
     if (shared) {
       setName(shared.name);
       setNumber(shared.number);
-      setFormat(shared.format);
+      setFormatOverride(shared.format);
+      setPreferredFormat(shared.format);
       setColor(shared.color);
       setNotes(shared.notes ?? '');
       setTags(shared.tags ?? []);
@@ -124,7 +153,8 @@ export function CardFormModal({
     }
 
     setNumber(detectedValue);
-    setFormat(detectedFormat);
+    setFormatOverride(detectedFormat);
+    setPreferredFormat(detectedFormat);
     const fmtLabel =
       BARCODE_FORMATS.find((f) => f.id === detectedFormat)?.label ?? detectedFormat;
     setScanNotice({
@@ -136,7 +166,10 @@ export function CardFormModal({
   const applyTemplate = (tpl: StoreTemplate) => {
     setName(tpl.name);
     setColor(tpl.color);
-    setFormat(tpl.format);
+    setPreferredFormat(tpl.format);
+    if (formatOverride !== 'auto' && !number.trim()) {
+      setFormatOverride('auto');
+    }
     if (!tags.includes(tpl.defaultTag)) {
       setTags((prev) => (prev.length === 0 ? [tpl.defaultTag] : [...prev, tpl.defaultTag]));
     }
@@ -200,14 +233,14 @@ export function CardFormModal({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitted(true);
-    if (!name.trim() || !validation.valid) return;
+    if (!name.trim() || needsNumberOrPhoto || !validation.valid) return;
 
     setSaving(true);
     try {
       await onSave({
         name: name.trim(),
         number: validation.normalized,
-        format,
+        format: effectiveFormat,
         color,
         notes: notes.trim() || undefined,
         tags: tags.length > 0 ? tags : undefined,
@@ -266,9 +299,9 @@ export function CardFormModal({
               <form
                 onSubmit={handleSubmit}
                 noValidate
-                className="pb-safe flex-1 space-y-5 overflow-y-auto px-5 py-5"
+                className="pb-safe flex-1 space-y-4 overflow-y-auto px-5 py-5"
               >
-                {/* Scan & Image upload actions */}
+                {/* 1. Scan & Image upload actions */}
                 <div className="grid grid-cols-2 gap-2.5">
                   <button
                     type="button"
@@ -312,7 +345,7 @@ export function CardFormModal({
                   </div>
                 )}
 
-                {/* Czech store quick templates (shown on new card) */}
+                {/* 2. Czech store quick templates (shown on new card) */}
                 {!initialCard && (
                   <div>
                     <div className="mb-2 flex items-center justify-between gap-2">
@@ -362,7 +395,7 @@ export function CardFormModal({
                   </div>
                 )}
 
-                {/* Store name */}
+                {/* 3. Store name */}
                 <div>
                   <label
                     htmlFor="card-name"
@@ -387,259 +420,302 @@ export function CardFormModal({
                   )}
                 </div>
 
-                {/* Format + Number */}
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-5">
-                  <div className="sm:col-span-2">
-                    <label
-                      htmlFor="card-format"
-                      className="mb-1.5 block text-sm font-semibold text-zinc-700 dark:text-zinc-300"
-                    >
-                      {t.form.formatLabel}
-                    </label>
-                    <select
-                      id="card-format"
-                      value={format}
-                      onChange={(e) => setFormat(e.target.value as BarcodeFormat)}
-                      className="min-h-12 w-full rounded-2xl border border-zinc-300 bg-white px-3.5 text-base text-zinc-900 outline-none transition focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"
-                    >
-                      {BARCODE_FORMATS.map((f) => (
-                        <option key={f.id} value={f.id}>
-                          {f.label}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-
-                  <div className="sm:col-span-3">
-                    <label
-                      htmlFor="card-number"
-                      className="mb-1.5 block text-sm font-semibold text-zinc-700 dark:text-zinc-300"
-                    >
-                      {format === 'none' ? t.form.numberOptionalLabel : t.form.numberLabel}
-                    </label>
-                    <input
-                      id="card-number"
-                      type="text"
-                      inputMode={selectedFormatInfo?.isNumeric ? 'numeric' : 'text'}
-                      autoCorrect="off"
-                      autoCapitalize="none"
-                      spellCheck={false}
-                      required={format !== 'none'}
-                      value={number}
-                      onChange={(e) => setNumber(e.target.value)}
-                      placeholder={t.form.numberPlaceholder}
-                      aria-invalid={showNumberError || undefined}
-                      className="tabular-nums min-h-12 w-full rounded-2xl border border-zinc-300 bg-white px-4 text-base text-zinc-900 outline-none transition focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"
-                    />
-                  </div>
+                {/* 4. Card number (auto-detects code type!) */}
+                <div>
+                  <label
+                    htmlFor="card-number"
+                    className="mb-1.5 block text-sm font-semibold text-zinc-700 dark:text-zinc-300"
+                  >
+                    {hasPhotos ? t.form.numberOptionalLabel : t.form.numberLabel}
+                  </label>
+                  <input
+                    id="card-number"
+                    type="text"
+                    autoCorrect="off"
+                    autoCapitalize="none"
+                    spellCheck={false}
+                    required={!hasPhotos && effectiveFormat !== 'none'}
+                    value={number}
+                    onChange={(e) => setNumber(e.target.value)}
+                    placeholder={t.form.numberPlaceholder}
+                    aria-invalid={showManualFormatError || showEmptyNumberError || undefined}
+                    className="tabular-nums min-h-12 w-full rounded-2xl border border-zinc-300 bg-white px-4 text-base text-zinc-900 outline-none transition focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"
+                  />
+                  {showEmptyNumberError && (
+                    <p role="alert" className="mt-1.5 text-xs font-medium text-red-600 dark:text-red-400">
+                      {t.form.numberOrPhotoRequired}
+                    </p>
+                  )}
+                  {showManualFormatError && validation.errorCode && (
+                    <p role="alert" className="mt-1.5 text-xs font-medium text-red-600 dark:text-red-400">
+                      {t.errors[validation.errorCode]}
+                    </p>
+                  )}
                 </div>
 
-                {showNumberError && validation.errorCode && (
-                  <p
-                    role="alert"
-                    className="-mt-2 text-xs font-medium text-red-600 dark:text-red-400"
-                  >
-                    {t.errors[validation.errorCode]}
-                  </p>
-                )}
-
                 {/* Live barcode preview */}
-                {format !== 'none' && validation.valid && (
+                {effectiveFormat !== 'none' && number.trim().length > 0 && validation.valid && (
                   <div>
-                    <span className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
-                      {t.form.previewLabel}
-                    </span>
+                    <div className="mb-1.5 flex items-center justify-between">
+                      <span className="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                        {t.form.previewLabel}
+                      </span>
+                      <span className="text-[11px] font-medium text-zinc-400 dark:text-zinc-500">
+                        {effectiveFormatLabel}
+                      </span>
+                    </div>
                     <BarcodeCanvas
                       value={validation.normalized}
-                      format={format}
+                      format={effectiveFormat}
                       errorLabel={t.detail.renderError}
                       compact
                     />
                   </div>
                 )}
 
-                {/* Tags / Groups */}
-                <div>
-                  <span className="mb-2 block text-sm font-semibold text-zinc-700 dark:text-zinc-300">
-                    {t.form.tagsLabel}
-                  </span>
-                  <div className="flex flex-wrap gap-2">
-                    {[...presetTags, ...extraTags].map((tag) => {
-                      const active = tags.includes(tag);
-                      return (
-                        <button
-                          key={tag}
-                          type="button"
-                          onClick={() => toggleTag(tag)}
-                          aria-pressed={active}
-                          className={`min-h-9 rounded-full border px-3.5 text-xs font-semibold transition ${
-                            active
-                              ? 'border-blue-600 bg-blue-600 text-white'
-                              : 'border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800'
-                          }`}
-                        >
-                          {tag}
-                        </button>
-                      );
-                    })}
-                  </div>
-                  <div className="mt-2.5 flex gap-2">
-                    <input
-                      type="text"
-                      value={customTag}
-                      onChange={(e) => setCustomTag(e.target.value)}
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter') {
-                          e.preventDefault();
-                          handleAddCustomTag();
-                        }
-                      }}
-                      placeholder={t.form.customTagPlaceholder}
-                      className="min-h-10 flex-1 rounded-xl border border-zinc-300 bg-white px-3 text-sm text-zinc-900 outline-none focus:border-blue-600 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"
-                    />
-                    <button
-                      type="button"
-                      onClick={handleAddCustomTag}
-                      className="inline-flex min-h-10 items-center gap-1 rounded-xl border border-zinc-300 bg-white px-3.5 text-xs font-semibold text-zinc-800 transition hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
-                    >
-                      <Plus className="h-3.5 w-3.5" />
-                      {t.form.addTag}
-                    </button>
-                  </div>
-                </div>
-
-                {/* Color swatches */}
-                <div>
-                  <span className="mb-2 block text-sm font-semibold text-zinc-700 dark:text-zinc-300">
-                    {t.form.colorLabel}
-                  </span>
-                  <div className="grid grid-cols-6 gap-2.5">
-                    {CARD_COLORS.map((swatch) => {
-                      const active = swatch.hex.toLowerCase() === color.toLowerCase();
-                      return (
-                        <button
-                          key={swatch.hex}
-                          type="button"
-                          onClick={() => setColor(swatch.hex)}
-                          aria-label={lang === 'en' ? swatch.labelEn : swatch.labelCs}
-                          aria-pressed={active}
-                          style={{ backgroundColor: swatch.hex }}
-                          className={`flex h-11 w-full items-center justify-center rounded-2xl text-white transition ${
-                            active
-                              ? 'scale-105 ring-2 ring-zinc-900 ring-offset-2 ring-offset-[#f5f4f0] dark:ring-white dark:ring-offset-zinc-950'
-                              : 'hover:scale-105'
-                          }`}
-                        >
-                          {active && <Check className="h-5 w-5 stroke-[2.5]" />}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                {/* Front & Back photos */}
-                <div>
-                  <span className="mb-2 block text-sm font-semibold text-zinc-700 dark:text-zinc-300">
-                    {t.form.photosLabel}
-                  </span>
-                  <div className="grid grid-cols-2 gap-3">
-                    {(
-                      [
-                        {
-                          side: 'front' as const,
-                          label: t.form.photoFront,
-                          preview: frontPreviewUrl,
-                          ref: frontPhotoInputRef,
-                          clear: () => setFrontImage(undefined),
-                        },
-                        {
-                          side: 'back' as const,
-                          label: t.form.photoBack,
-                          preview: backPreviewUrl,
-                          ref: backPhotoInputRef,
-                          clear: () => setBackImage(undefined),
-                        },
-                      ] as const
-                    ).map((slot) => (
-                      <div
-                        key={slot.side}
-                        className="flex flex-col rounded-2xl border border-zinc-200 bg-white p-3 dark:border-zinc-800 dark:bg-zinc-900"
+                {/* 5. Collapsible More Options (Color, Tags, Photos, Notes, Manual Code Type) */}
+                <div className="overflow-hidden rounded-2xl border border-zinc-200/90 bg-white dark:border-zinc-800 dark:bg-zinc-900">
+                  <button
+                    type="button"
+                    onClick={() => setMoreOpen((v) => !v)}
+                    aria-expanded={moreOpen}
+                    className="flex min-h-13 w-full items-center justify-between gap-3 px-4 py-3 text-left transition hover:bg-zinc-50 dark:hover:bg-zinc-800/60"
+                  >
+                    <div className="flex min-w-0 items-center gap-3">
+                      <span
+                        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-white"
+                        style={{ backgroundColor: color }}
                       >
-                        <span className="mb-2 text-xs font-semibold text-zinc-600 dark:text-zinc-400">
-                          {slot.label}
+                        <SlidersHorizontal className="h-4 w-4" />
+                      </span>
+                      <div className="min-w-0">
+                        <div className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+                          {t.form.moreOptions}
+                        </div>
+                        <div className="truncate text-xs text-zinc-500 dark:text-zinc-400">
+                          {tags.length > 0 ? tags.join(', ') : t.form.moreOptionsHint}
+                        </div>
+                      </div>
+                    </div>
+                    <ChevronDown
+                      className={`h-4 w-4 shrink-0 text-zinc-400 transition-transform ${
+                        moreOpen ? 'rotate-180' : ''
+                      }`}
+                    />
+                  </button>
+
+                  {moreOpen && (
+                    <div className="space-y-5 border-t border-zinc-200/80 px-4 py-4 dark:border-zinc-800">
+                      {/* Color swatches */}
+                      <div>
+                        <span className="mb-2 block text-sm font-semibold text-zinc-700 dark:text-zinc-300">
+                          {t.form.colorLabel}
                         </span>
-                        {slot.preview ? (
-                          <>
-                            <img
-                              src={slot.preview}
-                              alt={slot.label}
-                              className="aspect-[1.6/1] w-full rounded-xl object-cover ring-1 ring-black/5"
-                            />
-                            <div className="mt-2 flex gap-1.5">
+                        <div className="grid grid-cols-6 gap-2.5">
+                          {CARD_COLORS.map((swatch) => {
+                            const active = swatch.hex.toLowerCase() === color.toLowerCase();
+                            return (
                               <button
+                                key={swatch.hex}
                                 type="button"
-                                onClick={() => slot.ref.current?.click()}
-                                className="min-h-9 flex-1 rounded-xl border border-zinc-200 text-xs font-semibold text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800"
+                                onClick={() => setColor(swatch.hex)}
+                                aria-label={lang === 'en' ? swatch.labelEn : swatch.labelCs}
+                                aria-pressed={active}
+                                style={{ backgroundColor: swatch.hex }}
+                                className={`flex h-10 w-full items-center justify-center rounded-xl text-white transition ${
+                                  active
+                                    ? 'scale-105 ring-2 ring-zinc-900 ring-offset-2 ring-offset-white dark:ring-white dark:ring-offset-zinc-900'
+                                    : 'hover:scale-105'
+                                }`}
                               >
-                                {t.form.photoReplace}
+                                {active && <Check className="h-4 w-4 stroke-[2.5]" />}
                               </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+
+                      {/* Tags / Groups */}
+                      <div>
+                        <span className="mb-2 block text-sm font-semibold text-zinc-700 dark:text-zinc-300">
+                          {t.form.tagsLabel}
+                        </span>
+                        <div className="flex flex-wrap gap-2">
+                          {[...presetTags, ...extraTags].map((tag) => {
+                            const active = tags.includes(tag);
+                            return (
                               <button
+                                key={tag}
                                 type="button"
-                                onClick={slot.clear}
-                                aria-label={t.form.photoRemove}
-                                className="flex min-h-9 w-9 items-center justify-center rounded-xl border border-red-200 text-red-600 hover:bg-red-50 dark:border-red-900/50 dark:text-red-400 dark:hover:bg-red-950/40"
+                                onClick={() => toggleTag(tag)}
+                                aria-pressed={active}
+                                className={`min-h-9 rounded-full border px-3 text-xs font-semibold transition ${
+                                  active
+                                    ? 'border-blue-600 bg-blue-600 text-white'
+                                    : 'border-zinc-200 bg-zinc-50 text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-950/60 dark:text-zinc-300 dark:hover:bg-zinc-800'
+                                }`}
                               >
-                                <Trash2 className="h-3.5 w-3.5" />
+                                {tag}
                               </button>
-                            </div>
-                          </>
-                        ) : (
+                            );
+                          })}
+                        </div>
+                        <div className="mt-2.5 flex gap-2">
+                          <input
+                            type="text"
+                            value={customTag}
+                            onChange={(e) => setCustomTag(e.target.value)}
+                            onKeyDown={(e) => {
+                              if (e.key === 'Enter') {
+                                e.preventDefault();
+                                handleAddCustomTag();
+                              }
+                            }}
+                            placeholder={t.form.customTagPlaceholder}
+                            className="min-h-10 flex-1 rounded-xl border border-zinc-300 bg-white px-3 text-sm text-zinc-900 outline-none focus:border-blue-600 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
+                          />
                           <button
                             type="button"
-                            disabled={compressingSide === slot.side}
-                            onClick={() => slot.ref.current?.click()}
-                            className="flex aspect-[1.6/1] w-full flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed border-zinc-300 bg-zinc-50 text-xs font-semibold text-zinc-500 transition hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-950/50 dark:text-zinc-400 dark:hover:bg-zinc-800"
+                            onClick={handleAddCustomTag}
+                            className="inline-flex min-h-10 items-center gap-1 rounded-xl border border-zinc-300 bg-white px-3 text-xs font-semibold text-zinc-800 transition hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-200 dark:hover:bg-zinc-800"
                           >
-                            <ImagePlus className="h-5 w-5" />
-                            <span>
-                              {compressingSide === slot.side
-                                ? t.form.photoCompressing
-                                : t.form.photoAdd}
-                            </span>
+                            <Plus className="h-3.5 w-3.5" />
+                            {t.form.addTag}
                           </button>
-                        )}
+                        </div>
+                      </div>
+
+                      {/* Front & Back photos */}
+                      <div>
+                        <span className="mb-2 block text-sm font-semibold text-zinc-700 dark:text-zinc-300">
+                          {t.form.photosLabel}
+                        </span>
+                        <div className="grid grid-cols-2 gap-3">
+                          {(
+                            [
+                              {
+                                side: 'front' as const,
+                                label: t.form.photoFront,
+                                preview: frontPreviewUrl,
+                                ref: frontPhotoInputRef,
+                                clear: () => setFrontImage(undefined),
+                              },
+                              {
+                                side: 'back' as const,
+                                label: t.form.photoBack,
+                                preview: backPreviewUrl,
+                                ref: backPhotoInputRef,
+                                clear: () => setBackImage(undefined),
+                              },
+                            ] as const
+                          ).map((slot) => (
+                            <div
+                              key={slot.side}
+                              className="flex flex-col rounded-2xl border border-zinc-200 bg-zinc-50/70 p-2.5 dark:border-zinc-800 dark:bg-zinc-950/60"
+                            >
+                              <span className="mb-1.5 text-xs font-semibold text-zinc-600 dark:text-zinc-400">
+                                {slot.label}
+                              </span>
+                              {slot.preview ? (
+                                <>
+                                  <img
+                                    src={slot.preview}
+                                    alt={slot.label}
+                                    className="aspect-[1.6/1] w-full rounded-xl object-cover ring-1 ring-black/5"
+                                  />
+                                  <div className="mt-2 flex gap-1.5">
+                                    <button
+                                      type="button"
+                                      onClick={() => slot.ref.current?.click()}
+                                      className="min-h-8 flex-1 rounded-xl border border-zinc-200 bg-white text-xs font-semibold text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200"
+                                    >
+                                      {t.form.photoReplace}
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={slot.clear}
+                                      aria-label={t.form.photoRemove}
+                                      className="flex min-h-8 w-8 items-center justify-center rounded-xl border border-red-200 bg-white text-red-600 hover:bg-red-50 dark:border-red-900/50 dark:bg-zinc-900 dark:text-red-400"
+                                    >
+                                      <Trash2 className="h-3.5 w-3.5" />
+                                    </button>
+                                  </div>
+                                </>
+                              ) : (
+                                <button
+                                  type="button"
+                                  disabled={compressingSide === slot.side}
+                                  onClick={() => slot.ref.current?.click()}
+                                  className="flex aspect-[1.6/1] w-full flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-zinc-300 bg-white text-xs font-semibold text-zinc-500 transition hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-400"
+                                >
+                                  <ImagePlus className="h-4 w-4" />
+                                  <span>
+                                    {compressingSide === slot.side
+                                      ? t.form.photoCompressing
+                                      : t.form.photoAdd}
+                                  </span>
+                                </button>
+                              )}
+                              <input
+                                ref={slot.ref}
+                                type="file"
+                                accept="image/*"
+                                onChange={(e) => void handleCardPhotoChange(slot.side, e)}
+                                className="hidden"
+                              />
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+
+                      {/* Notes */}
+                      <div>
+                        <label
+                          htmlFor="card-notes"
+                          className="mb-1.5 block text-sm font-semibold text-zinc-700 dark:text-zinc-300"
+                        >
+                          {t.form.notesLabel}
+                        </label>
                         <input
-                          ref={slot.ref}
-                          type="file"
-                          accept="image/*"
-                          onChange={(e) => void handleCardPhotoChange(slot.side, e)}
-                          className="hidden"
+                          id="card-notes"
+                          type="text"
+                          value={notes}
+                          onChange={(e) => setNotes(e.target.value)}
+                          placeholder={t.form.notesPlaceholder}
+                          className="min-h-11 w-full rounded-xl border border-zinc-300 bg-white px-3.5 text-sm text-zinc-900 outline-none focus:border-blue-600 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
                         />
                       </div>
-                    ))}
-                  </div>
-                </div>
 
-                {/* Notes */}
-                <div>
-                  <label
-                    htmlFor="card-notes"
-                    className="mb-1.5 block text-sm font-semibold text-zinc-700 dark:text-zinc-300"
-                  >
-                    {t.form.notesLabel}
-                  </label>
-                  <input
-                    id="card-notes"
-                    type="text"
-                    value={notes}
-                    onChange={(e) => setNotes(e.target.value)}
-                    placeholder={t.form.notesPlaceholder}
-                    className="min-h-12 w-full rounded-2xl border border-zinc-300 bg-white px-4 text-base text-zinc-900 outline-none transition focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"
-                  />
+                      {/* Optional manual code type override */}
+                      <div>
+                        <label
+                          htmlFor="card-format"
+                          className="mb-1.5 block text-sm font-semibold text-zinc-700 dark:text-zinc-300"
+                        >
+                          {t.form.formatLabel}
+                        </label>
+                        <select
+                          id="card-format"
+                          value={formatOverride}
+                          onChange={(e) =>
+                            setFormatOverride(e.target.value as BarcodeFormat | 'auto')
+                          }
+                          className="min-h-11 w-full rounded-xl border border-zinc-300 bg-white px-3.5 text-sm text-zinc-900 outline-none focus:border-blue-600 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
+                        >
+                          <option value="auto">{t.form.formatAuto}</option>
+                          {BARCODE_FORMATS.map((f) => (
+                            <option key={f.id} value={f.id}>
+                              {f.label}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    </div>
+                  )}
                 </div>
 
                 {/* Submit */}
-                <div className="pt-2">
+                <div className="pt-1">
                   <button
                     type="submit"
                     disabled={saving}
