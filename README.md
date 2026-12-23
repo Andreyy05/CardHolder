@@ -20,7 +20,7 @@ Navržená pro rychlé zobrazení kódu u pokladny na **2 klepnutí** — bez re
 ## Klíčové funkce
 
 - **Přehled ve stylu Apple Wallet**: Mřížka karet s barvou obchodu a iniciálami, vyhledávání, filtrování podle štítků (*Potraviny, Lékárna, Sport…*), řazení a oblíbené nahoře.
-- **20 šablon českých obchodů**: Rychlé předvyplnění pro *Lidl Plus, Albert, BILLA, Tesco, Kaufland, PENNY, Globus, dm, ROSSMANN, Dr.Max, BENU, IKEA, Decathlon, Alza* a další.
+- **80+ šablon českých obchodů**: Rychlé předvyplnění s vyhledáváním pro *Lidl Plus, Albert, BILLA, Tesco, Kaufland, PENNY, Globus, makro, dm, ROSSMANN, Teta, Dr.Max, BENU, IKEA, OBI, HORNBACH, BAUHAUS, Decathlon, Alza, DATART, H&M, Deichmann, ORLEN, MOL, Shell, Starbucks, Cinema City, Super zoo* a desítky dalších.
 - **Skenování i fotky líc–rub**: Živý sken zadní kamerou, dekódování ze screenshotu, ruční zadání a volitelné fotky přední/zadní strany karty (komprimovaně v IndexedDB).
 - **Pokladní režim**: Ostrý kód na čistě bílém podkladu, kopírování čísla, **Screen Wake Lock** a připomínka jasu.
 - **Sdílení jedné karty QR kódem**: Rychlé předání konkrétní kartičky partnerovi bez exportu celé peněženky.
