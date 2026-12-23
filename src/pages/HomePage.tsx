@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { AnimatePresence } from 'framer-motion';
-import { ArrowDownAZ, Clock, Plus, Search, Wallet, X } from 'lucide-react';
+import { ArrowDownAZ, Clock, Plus, Search, X } from 'lucide-react';
 import type { Card } from '../db';
 import type { BackupReminderState } from '../lib/backup';
 import { useI18n } from '../i18n';
@@ -80,17 +80,19 @@ export function HomePage({
   }, [cards, query, activeTag, sortMode, lang]);
 
   return (
-    <div className="pt-safe mx-auto max-w-2xl px-4 pb-36">
-      {/* Header */}
-      <header className="mb-5 flex items-end justify-between gap-3 pt-2">
+    <div className="pt-safe mx-auto max-w-2xl px-4 pb-32">
+      {/* iOS Large Title Header */}
+      <header className="mb-5 flex items-end justify-between gap-3 pt-3">
         <div>
-          <h1 className="text-[28px] font-bold tracking-tight text-zinc-950 dark:text-zinc-50">
+          <h1 className="text-[34px] leading-tight font-bold tracking-[-0.03em] text-black dark:text-white">
             {t.appName}
           </h1>
-          <p className="text-sm text-zinc-500 dark:text-zinc-400">{t.appSubtitle}</p>
+          <p className="mt-0.5 text-[15px] text-zinc-500 dark:text-zinc-400">
+            {t.appSubtitle}
+          </p>
         </div>
         {cards.length > 0 && (
-          <span className="tabular-nums rounded-full bg-zinc-200/75 px-3 py-1 text-xs font-semibold text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
+          <span className="tabular-nums mb-1 rounded-full bg-black/[0.06] px-3 py-1 text-xs font-semibold text-zinc-600 dark:bg-white/[0.1] dark:text-zinc-300">
             {cards.length}
           </span>
         )}
@@ -109,30 +111,49 @@ export function HomePage({
         />
       </div>
 
-      {/* Empty state */}
+      {/* Apple Wallet-inspired Empty State */}
       {cards.length === 0 ? (
-        <div className="mt-10 flex flex-col items-center rounded-[28px] border border-dashed border-zinc-300 bg-white/80 px-6 py-12 text-center dark:border-zinc-800 dark:bg-zinc-900/60">
-          <div className="flex h-16 w-16 items-center justify-center rounded-3xl bg-zinc-900 text-white shadow-md dark:bg-zinc-100 dark:text-zinc-950">
-            <Wallet className="h-8 w-8" />
+        <div className="mt-8 flex flex-col items-center rounded-[28px] bg-white px-6 py-11 text-center shadow-[0_2px_16px_rgba(0,0,0,0.04)] ring-1 ring-black/[0.04] dark:bg-[#1c1c1e] dark:ring-white/[0.07]">
+          {/* Layered mini Apple Wallet pass stack */}
+          <div className="relative mb-7 h-28 w-44" aria-hidden="true">
+            <div className="absolute inset-x-4 top-0 h-20 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 shadow-md" />
+            <div className="absolute inset-x-2 top-3.5 h-20 rounded-2xl bg-gradient-to-br from-[#007aff] to-indigo-600 shadow-lg" />
+            <div className="absolute inset-x-0 top-7 flex h-21 flex-col justify-between rounded-2xl bg-gradient-to-br from-zinc-900 to-zinc-800 p-3.5 shadow-xl ring-1 ring-white/15 dark:from-zinc-100 dark:to-zinc-200 dark:ring-black/10">
+              <div className="flex items-center justify-between">
+                <span className="h-2.5 w-10 rounded-full bg-white/30 dark:bg-black/20" />
+                <span className="h-2.5 w-2.5 rounded-full bg-white/40 dark:bg-black/25" />
+              </div>
+              <div className="flex items-end gap-1 opacity-75">
+                <span className="h-5 w-1 rounded-[1px] bg-white dark:bg-zinc-900" />
+                <span className="h-5 w-0.5 rounded-[1px] bg-white dark:bg-zinc-900" />
+                <span className="h-5 w-1.5 rounded-[1px] bg-white dark:bg-zinc-900" />
+                <span className="h-5 w-0.5 rounded-[1px] bg-white dark:bg-zinc-900" />
+                <span className="h-5 w-1 rounded-[1px] bg-white dark:bg-zinc-900" />
+                <span className="h-5 w-1.5 rounded-[1px] bg-white dark:bg-zinc-900" />
+                <span className="h-5 w-0.5 rounded-[1px] bg-white dark:bg-zinc-900" />
+                <span className="h-5 w-1 rounded-[1px] bg-white dark:bg-zinc-900" />
+              </div>
+            </div>
           </div>
-          <h2 className="mt-5 text-xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">
+
+          <h2 className="text-[20px] font-semibold tracking-tight text-black dark:text-white">
             {t.home.emptyTitle}
           </h2>
-          <p className="mt-2 max-w-xs text-sm leading-relaxed text-zinc-500 dark:text-zinc-400">
+          <p className="mt-2 max-w-[270px] text-[14px] leading-relaxed text-zinc-500 dark:text-zinc-400">
             {t.home.emptyDescription}
           </p>
           <button
             type="button"
             onClick={onAddCard}
-            className="mt-6 inline-flex min-h-12 items-center gap-2 rounded-2xl bg-blue-600 px-6 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700 active:scale-98"
+            className="mt-7 inline-flex min-h-12 items-center gap-2 rounded-full bg-[#007aff] px-7 text-[15px] font-semibold text-white shadow-sm transition active:scale-[0.97] hover:bg-[#006be0] dark:bg-[#0a84ff] dark:hover:bg-[#2190ff]"
           >
-            <Plus className="h-5 w-5" />
+            <Plus className="h-5 w-5 stroke-[2.3]" />
             {t.home.emptyAction}
           </button>
         </div>
       ) : (
         <>
-          {/* Search + Sort bar */}
+          {/* iOS Search Pill + Sort button */}
           <div className="mt-4 flex items-center gap-2">
             <search className="relative flex-1">
               <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-zinc-400" />
@@ -142,14 +163,14 @@ export function HomePage({
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder={t.home.searchPlaceholder}
                 aria-label={t.home.searchPlaceholder}
-                className="min-h-11 w-full rounded-2xl border border-zinc-200/90 bg-white pr-9 pl-10 text-base text-zinc-900 shadow-2xs outline-none transition placeholder:text-zinc-400 focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100"
+                className="min-h-11 w-full rounded-full border-0 bg-black/[0.06] pr-9 pl-10 text-[15px] text-black outline-none transition placeholder:text-zinc-500 focus:bg-white focus:ring-2 focus:ring-[#007aff]/35 dark:bg-[#1c1c1e] dark:text-white dark:placeholder:text-zinc-500 dark:focus:bg-[#2c2c2e] dark:focus:ring-[#0a84ff]/40"
               />
               {query && (
                 <button
                   type="button"
                   onClick={() => setQuery('')}
                   aria-label={t.home.clearSearch}
-                  className="absolute top-1/2 right-1.5 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
+                  className="absolute top-1/2 right-1.5 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full text-zinc-400 hover:bg-black/5 hover:text-zinc-700 dark:hover:bg-white/10 dark:hover:text-zinc-200"
                 >
                   <X className="h-4 w-4" />
                 </button>
@@ -161,16 +182,16 @@ export function HomePage({
               onClick={() => setSortMode((m) => (m === 'recent' ? 'alpha' : 'recent'))}
               aria-label={sortMode === 'recent' ? t.home.sortRecent : t.home.sortAlpha}
               title={sortMode === 'recent' ? t.home.sortRecent : t.home.sortAlpha}
-              className="flex min-h-11 shrink-0 items-center gap-1.5 rounded-2xl border border-zinc-200/90 bg-white px-3.5 text-xs font-semibold text-zinc-700 shadow-2xs transition hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
+              className="flex min-h-11 shrink-0 items-center gap-1.5 rounded-full bg-black/[0.06] px-3.5 text-xs font-semibold text-zinc-700 transition hover:bg-black/[0.1] dark:bg-[#1c1c1e] dark:text-zinc-200 dark:hover:bg-[#2c2c2e]"
             >
               {sortMode === 'recent' ? (
                 <>
-                  <Clock className="h-4 w-4 text-blue-600 dark:text-blue-400" />
+                  <Clock className="h-4 w-4 text-[#007aff] dark:text-[#0a84ff]" />
                   <span className="hidden sm:inline">{t.home.sortRecent}</span>
                 </>
               ) : (
                 <>
-                  <ArrowDownAZ className="h-4 w-4 text-blue-600 dark:text-blue-400" />
+                  <ArrowDownAZ className="h-4 w-4 text-[#007aff] dark:text-[#0a84ff]" />
                   <span className="hidden sm:inline">{t.home.sortAlpha}</span>
                 </>
               )}
@@ -186,8 +207,8 @@ export function HomePage({
                 aria-pressed={activeTag === null}
                 className={`min-h-9 shrink-0 rounded-full px-3.5 text-xs font-semibold transition ${
                   activeTag === null
-                    ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-950'
-                    : 'border border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800'
+                    ? 'bg-black text-white dark:bg-white dark:text-black'
+                    : 'bg-white text-zinc-700 ring-1 ring-black/[0.06] hover:bg-zinc-50 dark:bg-[#1c1c1e] dark:text-zinc-300 dark:ring-white/[0.08] dark:hover:bg-[#2c2c2e]'
                 }`}
               >
                 {t.home.allTags}
@@ -202,8 +223,8 @@ export function HomePage({
                     aria-pressed={isSelected}
                     className={`min-h-9 shrink-0 rounded-full px-3.5 text-xs font-semibold transition ${
                       isSelected
-                        ? 'bg-blue-600 text-white'
-                        : 'border border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800'
+                        ? 'bg-[#007aff] text-white dark:bg-[#0a84ff]'
+                        : 'bg-white text-zinc-700 ring-1 ring-black/[0.06] hover:bg-zinc-50 dark:bg-[#1c1c1e] dark:text-zinc-300 dark:ring-white/[0.08] dark:hover:bg-[#2c2c2e]'
                     }`}
                   >
                     {tag}
@@ -223,7 +244,7 @@ export function HomePage({
                 <section aria-labelledby="favorites-heading">
                   <h2
                     id="favorites-heading"
-                    className="mb-2.5 text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400"
+                    className="mb-2.5 px-1 text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400"
                   >
                     {t.home.favorites}
                   </h2>
@@ -247,7 +268,7 @@ export function HomePage({
                   {favoriteCards.length > 0 && (
                     <h2
                       id="all-cards-heading"
-                      className="mb-2.5 text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400"
+                      className="mb-2.5 px-1 text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400"
                     >
                       {t.home.allCards}
                     </h2>
