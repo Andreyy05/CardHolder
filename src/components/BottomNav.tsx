@@ -1,3 +1,4 @@
+import { motion } from 'framer-motion';
 import { CreditCard, Plus, Settings } from 'lucide-react';
 import { useI18n } from '../i18n';
 
@@ -12,60 +13,63 @@ interface BottomNavProps {
 export function BottomNav({ activeTab, onSelectTab, onAddCard }: BottomNavProps) {
   const { t } = useI18n();
 
+  const tabs: { id: ActiveTab; label: string; icon: typeof CreditCard }[] = [
+    { id: 'home', label: t.nav.cards, icon: CreditCard },
+    { id: 'settings', label: t.nav.settings, icon: Settings },
+  ];
+
   return (
-    <>
-      {/* Floating "+" action button */}
-      {activeTab === 'home' && (
-        <div
-          className="pointer-events-none fixed inset-x-0 z-30 mx-auto flex max-w-2xl justify-end px-5"
-          style={{ bottom: 'calc(5.25rem + env(safe-area-inset-bottom, 0px))' }}
+    <div
+      className="pointer-events-none fixed inset-x-0 z-20 flex justify-center px-5"
+      style={{ bottom: 'calc(0.85rem + env(safe-area-inset-bottom, 0px))' }}
+    >
+      <div className="flex items-center gap-3">
+        {/* Floating iOS Liquid Glass Tab Pill */}
+        <nav
+          aria-label="Hlavní navigace"
+          className="ios-glass pointer-events-auto flex items-center gap-1 rounded-full p-1.5 ring-1 ring-black/8 dark:ring-white/14"
         >
-          <button
-            type="button"
-            onClick={onAddCard}
-            aria-label={t.nav.addCard}
-            className="pointer-events-auto flex h-14 w-14 items-center justify-center rounded-full bg-zinc-900 text-white shadow-xl ring-1 ring-black/10 transition active:scale-95 hover:bg-zinc-800 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200"
-          >
-            <Plus className="h-7 w-7 stroke-[2.25]" />
-          </button>
-        </div>
-      )}
+          {tabs.map((tab) => {
+            const Icon = tab.icon;
+            const active = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => onSelectTab(tab.id)}
+                aria-current={active ? 'page' : undefined}
+                className={`relative flex h-12 min-w-[106px] items-center justify-center gap-2 rounded-full px-4 text-[13px] font-semibold transition-colors ${
+                  active
+                    ? 'text-[#007aff] dark:text-[#0a84ff]'
+                    : 'text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100'
+                }`}
+              >
+                {active && (
+                  <motion.span
+                    layoutId="ios-floating-tab-pill"
+                    transition={{ type: 'spring', stiffness: 460, damping: 34 }}
+                    className="absolute inset-0 rounded-full bg-black/[0.06] dark:bg-white/[0.12]"
+                    aria-hidden="true"
+                  />
+                )}
+                <Icon className="relative z-10 h-[18px] w-[18px] stroke-[2.1]" />
+                <span className="relative z-10">{tab.label}</span>
+              </button>
+            );
+          })}
+        </nav>
 
-      {/* Bottom tab bar */}
-      <nav
-        aria-label="Hlavní navigace"
-        className="pb-safe fixed inset-x-0 bottom-0 z-20 border-t border-zinc-200/80 bg-white/90 pt-1.5 backdrop-blur-lg dark:border-zinc-800/80 dark:bg-zinc-950/90"
-      >
-        <div className="mx-auto grid max-w-md grid-cols-2 px-4">
-          <button
-            type="button"
-            onClick={() => onSelectTab('home')}
-            aria-current={activeTab === 'home' ? 'page' : undefined}
-            className={`flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-xl transition ${
-              activeTab === 'home'
-                ? 'text-blue-600 dark:text-blue-400'
-                : 'text-zinc-500 hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-zinc-200'
-            }`}
-          >
-            <CreditCard className="h-5 w-5" />
-            <span className="text-[11px] font-semibold">{t.nav.cards}</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => onSelectTab('settings')}
-            aria-current={activeTab === 'settings' ? 'page' : undefined}
-            className={`flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-xl transition ${
-              activeTab === 'settings'
-                ? 'text-blue-600 dark:text-blue-400'
-                : 'text-zinc-500 hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-zinc-200'
-            }`}
-          >
-            <Settings className="h-5 w-5" />
-            <span className="text-[11px] font-semibold">{t.nav.settings}</span>
-          </button>
-        </div>
-      </nav>
-    </>
+        {/* Detached circular iOS action button aligned with the floating pill */}
+        <motion.button
+          type="button"
+          whileTap={{ scale: 0.92 }}
+          onClick={onAddCard}
+          aria-label={t.nav.addCard}
+          className="ios-glass pointer-events-auto flex h-[60px] w-[60px] shrink-0 items-center justify-center rounded-full text-[#007aff] ring-1 ring-black/8 transition hover:brightness-105 dark:text-[#0a84ff] dark:ring-white/14"
+        >
+          <Plus className="h-7 w-7 stroke-[2.4]" />
+        </motion.button>
+      </div>
+    </div>
   );
 }
