@@ -130,7 +130,7 @@ export function CardDetailPage({
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: 24 }}
       transition={{ duration: 0.2, ease: 'easeOut' }}
-      className="fixed inset-0 z-30 flex flex-col overflow-y-auto bg-[#f5f4f0] dark:bg-zinc-950"
+      className="fixed inset-0 z-30 flex flex-col overflow-y-auto bg-[#f2f2f7] dark:bg-black"
     >
       {/* Top actions bar */}
       <header className="pt-safe mx-auto flex w-full max-w-lg items-center justify-between gap-2 px-4 pb-2">

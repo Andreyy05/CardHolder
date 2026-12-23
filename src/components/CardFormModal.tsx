@@ -278,21 +278,24 @@ export function CardFormModal({
               animate={{ y: 0 }}
               exit={{ y: '100%' }}
               transition={{ type: 'spring', damping: 32, stiffness: 360 }}
-              className="relative z-10 flex max-h-[92dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-[28px] bg-[#f5f4f0] shadow-2xl dark:bg-zinc-950 sm:rounded-[28px]"
+              className="relative z-10 flex max-h-[92dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-[30px] bg-[#f2f2f7] shadow-2xl dark:bg-[#1c1c1e] sm:rounded-[30px]"
             >
-              {/* Header */}
-              <div className="flex items-center justify-between border-b border-zinc-200/80 bg-white px-5 py-4 dark:border-zinc-800 dark:bg-zinc-900">
-                <h2 id="card-form-title" className="text-lg font-semibold tracking-tight">
-                  {initialCard ? t.form.editTitle : t.form.addTitle}
-                </h2>
-                <button
-                  type="button"
-                  onClick={onClose}
-                  aria-label={t.form.cancel}
-                  className="flex h-10 w-10 items-center justify-center rounded-full bg-zinc-100 text-zinc-700 transition hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
-                >
-                  <X className="h-5 w-5" />
-                </button>
+              {/* iOS sheet grabber + Header */}
+              <div className="border-b border-black/[0.06] bg-white/85 px-5 pt-2.5 pb-3.5 backdrop-blur-xl dark:border-white/[0.08] dark:bg-[#1c1c1e]/90">
+                <div className="mx-auto mb-2.5 h-1.5 w-10 rounded-full bg-zinc-300 dark:bg-zinc-700 sm:hidden" aria-hidden="true" />
+                <div className="flex items-center justify-between">
+                  <h2 id="card-form-title" className="text-[18px] font-semibold tracking-tight">
+                    {initialCard ? t.form.editTitle : t.form.addTitle}
+                  </h2>
+                  <button
+                    type="button"
+                    onClick={onClose}
+                    aria-label={t.form.cancel}
+                    className="flex h-9 w-9 items-center justify-center rounded-full bg-black/[0.06] text-zinc-700 transition hover:bg-black/[0.1] dark:bg-white/[0.1] dark:text-zinc-200 dark:hover:bg-white/[0.16]"
+                  >
+                    <X className="h-4 w-4 stroke-[2.25]" />
+                  </button>
+                </div>
               </div>
 
               {/* Body */}
@@ -719,7 +722,7 @@ export function CardFormModal({
                   <button
                     type="submit"
                     disabled={saving}
-                    className="min-h-13 w-full rounded-2xl bg-blue-600 px-5 text-base font-semibold text-white shadow-sm transition hover:bg-blue-700 disabled:opacity-60"
+                    className="min-h-13 w-full rounded-full bg-[#007aff] px-5 text-base font-semibold text-white shadow-sm transition active:scale-[0.98] hover:bg-[#006be0] disabled:opacity-60 dark:bg-[#0a84ff] dark:hover:bg-[#2190ff]"
                   >
                     {initialCard ? t.form.saveChanges : t.form.save}
                   </button>

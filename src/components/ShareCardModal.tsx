@@ -36,7 +36,7 @@ export function ShareCardModal({ card, onClose }: ShareCardModalProps) {
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.94, y: 12 }}
             transition={{ duration: 0.18 }}
-            className="relative z-10 w-full max-w-sm rounded-[28px] border border-zinc-200 bg-white p-6 shadow-2xl dark:border-zinc-800 dark:bg-zinc-900"
+            className="relative z-10 w-full max-w-sm rounded-[30px] bg-white p-6 shadow-2xl ring-1 ring-black/8 dark:bg-[#1c1c1e] dark:ring-white/12"
           >
             <div className="flex items-center justify-between gap-2">
               <div className="min-w-0">
@@ -51,9 +51,9 @@ export function ShareCardModal({ card, onClose }: ShareCardModalProps) {
                 type="button"
                 onClick={onClose}
                 aria-label={t.detail.shareClose}
-                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-zinc-100 text-zinc-700 transition hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-black/[0.06] text-zinc-700 transition hover:bg-black/[0.1] dark:bg-white/[0.1] dark:text-zinc-200 dark:hover:bg-white/[0.16]"
               >
-                <X className="h-5 w-5" />
+                <X className="h-4 w-4 stroke-[2.25]" />
               </button>
             </div>
 
@@ -78,7 +78,7 @@ export function ShareCardModal({ card, onClose }: ShareCardModalProps) {
             <button
               type="button"
               onClick={onClose}
-              className="mt-5 min-h-12 w-full rounded-2xl bg-zinc-900 px-4 text-sm font-semibold text-white transition hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-zinc-200"
+              className="mt-5 min-h-12 w-full rounded-full bg-[#007aff] px-4 text-[15px] font-semibold text-white transition active:scale-[0.98] hover:bg-[#006be0] dark:bg-[#0a84ff] dark:hover:bg-[#2190ff]"
             >
               {t.detail.shareClose}
             </button>

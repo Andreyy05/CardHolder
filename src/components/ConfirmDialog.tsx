@@ -48,28 +48,35 @@ export function ConfirmDialog({
           onCancel();
         }
       }}
-      className="m-auto w-[min(92vw,380px)] rounded-3xl border border-zinc-200 bg-white p-6 text-zinc-900 shadow-2xl dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100"
+      className="ios-glass m-auto w-[min(86vw,320px)] overflow-hidden rounded-[26px] border-0 p-0 text-center text-black ring-1 ring-black/8 dark:text-white dark:ring-white/14"
     >
-      <h2 id="confirm-dialog-title" className="text-lg font-semibold tracking-tight">
-        {title}
-      </h2>
-      <p className="mt-2 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">{body}</p>
-      <form method="dialog" className="mt-6 flex items-center justify-end gap-2.5">
+      <div className="px-5 pt-6 pb-5">
+        <h2 id="confirm-dialog-title" className="text-[17px] font-semibold tracking-tight">
+          {title}
+        </h2>
+        <p className="mt-1.5 text-[13px] leading-relaxed text-zinc-600 dark:text-zinc-400">
+          {body}
+        </p>
+      </div>
+      <form
+        method="dialog"
+        className="grid grid-cols-2 border-t border-black/10 dark:border-white/12"
+      >
         <button
           type="submit"
           value="cancel"
           autoFocus
-          className="min-h-11 rounded-xl border border-zinc-300 bg-white px-4 text-sm font-semibold text-zinc-800 transition hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100 dark:hover:bg-zinc-700"
+          className="min-h-12 border-r border-black/10 px-4 text-[16px] font-medium text-[#007aff] transition active:bg-black/5 dark:border-white/12 dark:text-[#0a84ff] dark:active:bg-white/10"
         >
           {cancelLabel}
         </button>
         <button
           type="submit"
           value="confirm"
-          className={`min-h-11 rounded-xl px-4 text-sm font-semibold text-white transition ${
+          className={`min-h-12 px-4 text-[16px] font-semibold transition active:bg-black/5 dark:active:bg-white/10 ${
             destructive
-              ? 'bg-red-600 hover:bg-red-700 dark:bg-red-600 dark:hover:bg-red-500'
-              : 'bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-zinc-200'
+              ? 'text-[#ff3b30] dark:text-[#ff453a]'
+              : 'text-[#007aff] dark:text-[#0a84ff]'
           }`}
         >
           {confirmLabel}
