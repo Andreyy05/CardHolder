@@ -44,6 +44,7 @@ export function CardFormModal({
   const [notes, setNotes] = useState('');
   const [tags, setTags] = useState<string[]>([]);
   const [customTag, setCustomTag] = useState('');
+  const [templateQuery, setTemplateQuery] = useState('');
   const [frontImage, setFrontImage] = useState<Blob | undefined>(undefined);
   const [backImage, setBackImage] = useState<Blob | undefined>(undefined);
   const [frontPreviewUrl, setFrontPreviewUrl] = useState<string | null>(null);
@@ -69,6 +70,7 @@ export function CardFormModal({
     setNotes(initialCard?.notes ?? '');
     setTags(initialCard?.tags ?? []);
     setCustomTag('');
+    setTemplateQuery('');
     setFrontImage(initialCard?.frontImage);
     setBackImage(initialCard?.backImage);
     setSubmitted(false);
@@ -313,11 +315,28 @@ export function CardFormModal({
                 {/* Czech store quick templates (shown on new card) */}
                 {!initialCard && (
                   <div>
-                    <span className="mb-2 block text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
-                      {t.form.templatesLabel}
-                    </span>
+                    <div className="mb-2 flex items-center justify-between gap-2">
+                      <span className="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                        {t.form.templatesLabel}
+                      </span>
+                      <input
+                        type="search"
+                        value={templateQuery}
+                        onChange={(e) => setTemplateQuery(e.target.value)}
+                        placeholder={t.form.templatesSearch}
+                        aria-label={t.form.templatesSearch}
+                        className="h-8 w-36 rounded-full border border-zinc-200 bg-white px-3 text-xs text-zinc-900 outline-none focus:border-blue-600 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100"
+                      />
+                    </div>
                     <div className="flex gap-2 overflow-x-auto pb-1">
-                      {CZECH_STORE_TEMPLATES.map((tpl) => {
+                      {CZECH_STORE_TEMPLATES.filter((tpl) => {
+                        const q = templateQuery.trim().toLowerCase();
+                        if (!q) return true;
+                        return (
+                          tpl.name.toLowerCase().includes(q) ||
+                          tpl.defaultTag.toLowerCase().includes(q)
+                        );
+                      }).map((tpl) => {
                         const selected = name === tpl.name && color === tpl.color;
                         return (
                           <button
