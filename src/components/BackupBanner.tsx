@@ -15,22 +15,22 @@ export function BackupBanner({ status, onExportNow, onImportNow }: BackupBannerP
 
   if (status.kind === 'restore_prompt') {
     return (
-      <div className="rounded-2xl border border-blue-200 bg-blue-50/90 p-4 dark:border-blue-900/70 dark:bg-blue-950/40">
+      <div className="rounded-[22px] bg-white p-4 shadow-[0_1px_8px_rgba(0,0,0,0.03)] ring-1 ring-black/[0.05] dark:bg-[#1c1c1e] dark:ring-white/[0.08]">
         <div className="flex items-start gap-3">
-          <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-600 text-white">
+          <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-[#007aff] text-white dark:bg-[#0a84ff]">
             <Upload className="h-4 w-4" />
           </div>
           <div className="min-w-0 flex-1">
-            <h3 className="text-sm font-semibold text-blue-950 dark:text-blue-100">
+            <h3 className="text-sm font-semibold text-black dark:text-white">
               {t.backup.restoreTitle}
             </h3>
-            <p className="mt-0.5 text-xs leading-relaxed text-blue-900/80 dark:text-blue-200/80">
+            <p className="mt-0.5 text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">
               {t.backup.restoreBody}
             </p>
             <button
               type="button"
               onClick={onImportNow}
-              className="mt-3 inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-blue-600 px-3.5 text-xs font-semibold text-white transition hover:bg-blue-700"
+              className="mt-3 inline-flex min-h-9 items-center gap-1.5 rounded-full bg-[#007aff] px-4 text-xs font-semibold text-white transition active:scale-[0.97] hover:bg-[#006be0] dark:bg-[#0a84ff]"
             >
               <Upload className="h-3.5 w-3.5" />
               {t.backup.restoreNow}
@@ -49,20 +49,20 @@ export function BackupBanner({ status, onExportNow, onImportNow }: BackupBannerP
       : t.backup.neverBody;
 
   return (
-    <div className="rounded-2xl border border-amber-200 bg-amber-50/90 p-4 dark:border-amber-900/60 dark:bg-amber-950/35">
+    <div className="rounded-[22px] bg-white p-4 shadow-[0_1px_8px_rgba(0,0,0,0.03)] ring-1 ring-black/[0.05] dark:bg-[#1c1c1e] dark:ring-white/[0.08]">
       <div className="flex items-start gap-3">
-        <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-500/20 text-amber-700 dark:text-amber-300">
+        <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-amber-500/15 text-amber-600 dark:text-amber-400">
           <ShieldAlert className="h-4 w-4" />
         </div>
         <div className="min-w-0 flex-1">
-          <h3 className="text-sm font-semibold text-amber-950 dark:text-amber-100">{title}</h3>
-          <p className="mt-0.5 text-xs leading-relaxed text-amber-900/80 dark:text-amber-200/80">
+          <h3 className="text-sm font-semibold text-black dark:text-white">{title}</h3>
+          <p className="mt-0.5 text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">
             {body}
           </p>
           <button
             type="button"
             onClick={onExportNow}
-            className="mt-3 inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-zinc-900 px-3.5 text-xs font-semibold text-white transition hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-zinc-200"
+            className="mt-3 inline-flex min-h-9 items-center gap-1.5 rounded-full bg-[#007aff] px-4 text-xs font-semibold text-white transition active:scale-[0.97] hover:bg-[#006be0] dark:bg-[#0a84ff]"
           >
             <Download className="h-3.5 w-3.5" />
             {t.backup.backupNow}
