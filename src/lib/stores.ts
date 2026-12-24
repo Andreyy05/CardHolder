@@ -135,3 +135,31 @@ export const CZECH_STORE_TEMPLATES: StoreTemplate[] = [
   { id: 'sparkys', name: 'Sparkys', color: '#dc2626', format: 'ean13', defaultTag: 'Ostatní' },
   { id: 'pompo', name: 'POMPO VIP', color: '#0284c7', format: 'ean13', defaultTag: 'Ostatní' },
 ];
+
+function normalizeForMatch(value: string): string {
+  return value
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim();
+}
+
+/**
+ * Finds the best matching Czech store template as the user types a store name.
+ */
+export function findMatchingStoreTemplate(input: string): StoreTemplate | undefined {
+  const q = normalizeForMatch(input);
+  if (q.length < 2) return undefined;
+
+  // 1. Exact or prefix match on normalized name or id
+  for (const tpl of CZECH_STORE_TEMPLATES) {
+    const normName = normalizeForMatch(tpl.name);
+    if (normName === q || tpl.id === q || normName.startsWith(q)) {
+      return tpl;
+    }
+  }
+
+  // 2. Word/substring match
+  return CZECH_STORE_TEMPLATES.find((tpl) => normalizeForMatch(tpl.name).includes(q));
+}
