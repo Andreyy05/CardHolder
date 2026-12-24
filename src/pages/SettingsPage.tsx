@@ -1,8 +1,10 @@
 import { BackupSettingsCard } from '../components/BackupSettingsCard';
 import { LanguageSegmentedControl } from '../components/LanguageSegmentedControl';
+import { LocationSettingsCard } from '../components/LocationSettingsCard';
 import { PrivacyNotice } from '../components/PrivacyNotice';
 import { ThemeSegmentedControl } from '../components/ThemeSegmentedControl';
 import type { PersistStatus } from '../db';
+import type { LocationStatus } from '../hooks/useNearbyCards';
 import type { ThemePreference } from '../hooks/useTheme';
 import { useI18n } from '../i18n';
 
@@ -14,6 +16,11 @@ interface SettingsPageProps {
   cardCount: number;
   onExportBackup: () => void;
   onImportBackup: () => void;
+  locationEnabled: boolean;
+  locationStatus: LocationStatus;
+  savedPlacesCount: number;
+  onSetLocationEnabled: (enabled: boolean) => void;
+  onClearPlaces: () => void;
 }
 
 export function SettingsPage({
@@ -24,6 +31,11 @@ export function SettingsPage({
   cardCount,
   onExportBackup,
   onImportBackup,
+  locationEnabled,
+  locationStatus,
+  savedPlacesCount,
+  onSetLocationEnabled,
+  onClearPlaces,
 }: SettingsPageProps) {
   const { t } = useI18n();
 
@@ -38,6 +50,13 @@ export function SettingsPage({
       <div className="space-y-6">
         <ThemeSegmentedControl theme={theme} onSetTheme={onSetTheme} />
         <LanguageSegmentedControl />
+        <LocationSettingsCard
+          enabled={locationEnabled}
+          status={locationStatus}
+          savedPlacesCount={savedPlacesCount}
+          onSetEnabled={onSetLocationEnabled}
+          onClearPlaces={onClearPlaces}
+        />
         <BackupSettingsCard
           persistStatus={persistStatus}
           lastBackupAt={lastBackupAt}
