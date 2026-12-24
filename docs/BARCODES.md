@@ -1,23 +1,34 @@
-# Podporované formáty kódů a sdílení
+# Podporované formáty kódů, skenování a sdílení
 
-Všechny čárové a 2D kódy se validují před uložením a vykreslují lokálně v prohlížeči přes `bwip-js/browser`.
+Všechny čárové a 2D kódy se automaticky detekují, validují před uložením a vykreslují lokálně v prohlížeči přes `bwip-js/browser`.
 
-## Přehled formátů
+## Přehled formátů a automatická detekce
+
+Uživatel nemusí formát vybírat ručně — aplikace jej určí ze skeneru nebo podle délky a znaků zadaného čísla (s možností ruční změny v sekci * Pokročilé nastavení kódu*).
 
 | Formát | Validace a chování |
 | :--- | :--- |
 | **EAN-13** | 12 nebo 13 číslic (validace GS1 kontrolní číslice; u 12 číslic ji doplní automaticky) |
 | **EAN-8** | 7 nebo 8 číslic (validace / automatické doplnění GS1 kontrolní číslice) |
 | **UPC-A** | 11 nebo 12 číslic (validace / automatické doplnění kontrolní číslice) |
-| **Code 128** | Tisknutelné ASCII znaky (`0x20–0x7E`) |
+| **Code 128** | Tisknutelné ASCII znaky (`0x20–0x7E`), výchozí pro alfanumerická a jiná čísla |
 | **Code 39** | `A–Z`, `0–9` a znaky `- . $ / + %` + mezera (automatický převod na velká písmena) |
-| **QR kód** | Libovolný UTF-8 text nebo URL |
+| **QR kód** | Libovolný UTF-8 text nebo URL (automaticky při zadání URL nebo dlouhého textu) |
 | **PDF417** | 2D řádkový kód |
 | **Data Matrix** | 2D maticový kód |
 | **Bez kódu** | Karty bez čárového kódu (pouze členské číslo a/nebo fotky líc–rub) |
 
-## Sdílení jedné karty přes QR kód
+## Hardwarové skenování a přisvícení (Baterka)
 
-V detailu karty lze vygenerovat kompaktní QR kód s prefixem `KARTICKY1:` a Base64URL-zakódovaným JSON objektem obsahujícím název, číslo, formát, barvu, štítky a poznámku (bez fotek, aby zůstal QR kód nízkohustotní a snadno čitelný).
+Živý skener (`ScannerModal`) kombinuje dva enginy:
+1. **Nativní `BarcodeDetector` API** — pokud jej prohlížeč podporuje, využívá hardwarově akcelerované rozpoznávání přímo v systému.
+2. **Fallback `@zxing/browser`** — zajišťuje plnou kompatibilitu napříč všemi verzemi iOS Safari a Androidu, včetně čtení kódu z nahraného screenshotu.
 
-Při naskenování tohoto QR kódu v aplikaci **Kartičky** (zadní kamerou nebo nahráním screenshotu) se nová karta okamžitě předvyplní.
+Pokud zadní kamera telefonu podporuje režim `torch`, zobrazí se přímo v náhledu tlačítko **Baterka** pro přisvícení v šeru.
+
+## Sdílení jedné karty (QR kód i přímý odkaz)
+
+V detailu karty (nebo z kontextového menu na domovské obrazovce) lze sdílet konkrétní kartu dvěma způsoby:
+
+1. **QR kód (`KARTICKY1:<base64url>`)** — druhý telefon jej naskenuje přímo v aplikaci *Kartičky*.
+2. **Sdílet odkaz (`/?import=KARTICKY1:<base64url>`)** — odešle odkaz přes nativní iOS Share Sheet (iMessage, AirDrop, WhatsApp); po otevření odkazu se karta příjemci rovnou předvyplní k uložení.
