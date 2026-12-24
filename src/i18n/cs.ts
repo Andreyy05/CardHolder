@@ -22,6 +22,10 @@ export const cs = {
       'Přidejte svou první věrnostní kartu nebo slevový kód. Vše zůstává bezpečně uložené jen ve vašem telefonu.',
     emptyAction: 'Přidat první kartičku',
     noSearchResults: 'Žádná kartička neodpovídá hledání.',
+    nearby: 'Poblíž vás',
+    nearbyMeters: 'asi {distance} m odsud',
+    nearbyKilometers: 'asi {distance} km odsud',
+    nearbyShow: 'Ukázat',
   },
   detail: {
     back: 'Zpět',
@@ -165,6 +169,20 @@ export const cs = {
     storageGranted: 'Aktivní (chráněno proti automatickému promazání)',
     storageDenied: 'Standardní (doporučujeme pravidelný export do Souborů)',
     storageUnsupported: 'Prohlížeč nepodporuje persistent storage',
+    locationSection: 'Poloha',
+    locationToggle: 'Doporučovat kartičky podle polohy',
+    locationHint:
+      'Když otevřete kartičku v obchodě, aplikace si zapamatuje, kde jste. Příště ji u stejné prodejny ukáže hned nahoře. Poloha zůstává jen v tomto telefonu a nikam se neposílá.',
+    locationUnsupported: 'Tento prohlížeč neumožňuje zjistit polohu.',
+    locationDenied:
+      'Přístup k poloze je zamítnutý. Povolte ho v Nastavení iPhonu → Soukromí → Polohové služby → Safari.',
+    locationUnavailable: 'Polohu se teď nepodařilo zjistit. Zkusím to znovu při dalším otevření.',
+    locationSavedPlaces: 'Zapamatovaná místa',
+    locationClear: 'Zapomenout všechna místa',
+    locationClearTitle: 'Zapomenout místa?',
+    locationClearBody: 'Smaže se {count} zapamatovaných míst. Kartičky zůstanou zachované.',
+    locationClearConfirm: 'Zapomenout',
+    locationCleared: 'Zapamatovaná místa byla smazána.',
     privacyNote:
       'Všechny kartičky jsou uloženy výhradně v tomto zařízení (IndexedDB). Aplikace neodesílá žádná data na server a neobsahuje žádné sledovací skripty.',
   },

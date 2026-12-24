@@ -24,6 +24,10 @@ export const en: Translations = {
       'Add your first loyalty card or discount code. Everything stays stored privately on your device.',
     emptyAction: 'Add first card',
     noSearchResults: 'No cards match your search.',
+    nearby: 'Near you',
+    nearbyMeters: 'about {distance} m away',
+    nearbyKilometers: 'about {distance} km away',
+    nearbyShow: 'Show',
   },
   detail: {
     back: 'Back',
@@ -167,6 +171,20 @@ export const en: Translations = {
     storageGranted: 'Active (protected from automatic eviction)',
     storageDenied: 'Standard (regular export to Files recommended)',
     storageUnsupported: 'Persistent storage not supported in this browser',
+    locationSection: 'Location',
+    locationToggle: 'Suggest cards based on location',
+    locationHint:
+      'When you open a card in a store, the app remembers where you are. Next time at the same store it shows that card right at the top. Your location stays on this phone and is never sent anywhere.',
+    locationUnsupported: 'This browser cannot determine your location.',
+    locationDenied:
+      'Location access is denied. Allow it in iPhone Settings → Privacy → Location Services → Safari.',
+    locationUnavailable: 'Could not determine your location right now. I will try again next time.',
+    locationSavedPlaces: 'Remembered places',
+    locationClear: 'Forget all places',
+    locationClearTitle: 'Forget places?',
+    locationClearBody: '{count} remembered places will be deleted. Your cards stay intact.',
+    locationClearConfirm: 'Forget',
+    locationCleared: 'Remembered places were deleted.',
     privacyNote:
       'All cards are stored exclusively on this device (IndexedDB). No data is ever sent to any server and there are zero trackers.',
   },
