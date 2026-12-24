@@ -1,5 +1,5 @@
-import { Suspense, lazy, useEffect, useRef, useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
+import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
+import { AnimatePresence, motion, useDragControls } from 'framer-motion';
 import {
   Camera,
   Check,
@@ -8,6 +8,7 @@ import {
   ImageUp,
   Plus,
   SlidersHorizontal,
+  Sparkles,
   Trash2,
   X,
 } from 'lucide-react';
@@ -19,12 +20,14 @@ import {
   validateBarcodeValue,
 } from '../lib/barcode';
 import { CARD_COLORS } from '../lib/colors';
+import { triggerHaptic } from '../lib/haptics';
 import { compressCardImage } from '../lib/image';
-import { decodeSharedCard } from '../lib/shareCard';
+import { decodeSharedCard, type SharedCardData } from '../lib/shareCard';
 import {
   CZECH_STORE_TEMPLATES,
   PRESET_TAGS_CS,
   PRESET_TAGS_EN,
+  findMatchingStoreTemplate,
   type StoreTemplate,
 } from '../lib/stores';
 import { interpolate, useI18n } from '../i18n';
@@ -37,6 +40,8 @@ const ScannerModal = lazy(() =>
 interface CardFormModalProps {
   open: boolean;
   initialCard?: Card | null;
+  prefillData?: SharedCardData | null;
+  autoStartScanner?: boolean;
   onSave: (input: NewCardInput) => Promise<void>;
   onClose: () => void;
 }
@@ -44,15 +49,20 @@ interface CardFormModalProps {
 export function CardFormModal({
   open,
   initialCard,
+  prefillData,
+  autoStartScanner = false,
   onSave,
   onClose,
 }: CardFormModalProps) {
   const { lang, t } = useI18n();
+  const dragControls = useDragControls();
+
   const [name, setName] = useState('');
   const [number, setNumber] = useState('');
   const [formatOverride, setFormatOverride] = useState<BarcodeFormat | 'auto'>('auto');
   const [preferredFormat, setPreferredFormat] = useState<BarcodeFormat | undefined>(undefined);
   const [color, setColor] = useState(CARD_COLORS[0].hex);
+  const [colorManuallyChosen, setColorManuallyChosen] = useState(false);
   const [notes, setNotes] = useState('');
   const [tags, setTags] = useState<string[]>([]);
   const [customTag, setCustomTag] = useState('');
@@ -76,23 +86,44 @@ export function CardFormModal({
 
   useEffect(() => {
     if (!open) return;
-    setName(initialCard?.name ?? '');
-    setNumber(initialCard?.number ?? '');
-    setFormatOverride(initialCard ? initialCard.format : 'auto');
-    setPreferredFormat(initialCard?.format);
-    setColor(initialCard?.color ?? CARD_COLORS[0].hex);
-    setNotes(initialCard?.notes ?? '');
-    setTags(initialCard?.tags ?? []);
+
+    if (prefillData && !initialCard) {
+      setName(prefillData.name);
+      setNumber(prefillData.number);
+      setFormatOverride(prefillData.format);
+      setPreferredFormat(prefillData.format);
+      setColor(prefillData.color);
+      setColorManuallyChosen(true);
+      setNotes(prefillData.notes ?? '');
+      setTags(prefillData.tags ?? []);
+      setFrontImage(undefined);
+      setBackImage(undefined);
+      setMoreOpen(false);
+      setScanNotice({
+        kind: 'ok',
+        text: interpolate(t.form.sharedCardLoaded, { name: prefillData.name }),
+      });
+    } else {
+      setName(initialCard?.name ?? '');
+      setNumber(initialCard?.number ?? '');
+      setFormatOverride(initialCard ? initialCard.format : 'auto');
+      setPreferredFormat(initialCard?.format);
+      setColor(initialCard?.color ?? CARD_COLORS[0].hex);
+      setColorManuallyChosen(Boolean(initialCard));
+      setNotes(initialCard?.notes ?? '');
+      setTags(initialCard?.tags ?? []);
+      setFrontImage(initialCard?.frontImage);
+      setBackImage(initialCard?.backImage);
+      setMoreOpen(Boolean(initialCard));
+      setScanNotice(null);
+    }
+
     setCustomTag('');
     setTemplateQuery('');
-    setFrontImage(initialCard?.frontImage);
-    setBackImage(initialCard?.backImage);
-    setMoreOpen(Boolean(initialCard));
     setSubmitted(false);
     setSaving(false);
-    setScanNotice(null);
-    setScannerOpen(false);
-  }, [open, initialCard]);
+    setScannerOpen(Boolean(autoStartScanner && !initialCard && !prefillData));
+  }, [open, initialCard, prefillData, autoStartScanner, t.form.sharedCardLoaded]);
 
   useEffect(() => {
     if (!frontImage) {
@@ -113,6 +144,18 @@ export function CardFormModal({
     setBackPreviewUrl(url);
     return () => URL.revokeObjectURL(url);
   }, [backImage]);
+
+  // Smart template suggestion while typing store name
+  const suggestedTemplate = useMemo(() => {
+    if (initialCard) return undefined;
+    const match = findMatchingStoreTemplate(name);
+    if (!match) return undefined;
+    const alreadyApplied =
+      name === match.name &&
+      color.toLowerCase() === match.color.toLowerCase() &&
+      tags.includes(match.defaultTag);
+    return alreadyApplied ? undefined : match;
+  }, [name, color, tags, initialCard]);
 
   const hasPhotos = Boolean(frontImage || backImage);
   const effectiveFormat: BarcodeFormat =
@@ -143,6 +186,7 @@ export function CardFormModal({
       setFormatOverride(shared.format);
       setPreferredFormat(shared.format);
       setColor(shared.color);
+      setColorManuallyChosen(true);
       setNotes(shared.notes ?? '');
       setTags(shared.tags ?? []);
       setScanNotice({
@@ -164,14 +208,28 @@ export function CardFormModal({
   };
 
   const applyTemplate = (tpl: StoreTemplate) => {
+    triggerHaptic(8);
     setName(tpl.name);
     setColor(tpl.color);
+    setColorManuallyChosen(true);
     setPreferredFormat(tpl.format);
     if (formatOverride !== 'auto' && !number.trim()) {
       setFormatOverride('auto');
     }
     if (!tags.includes(tpl.defaultTag)) {
       setTags((prev) => (prev.length === 0 ? [tpl.defaultTag] : [...prev, tpl.defaultTag]));
+    }
+  };
+
+  const handleNameChange = (nextName: string) => {
+    setName(nextName);
+    if (!initialCard && !colorManuallyChosen) {
+      const match = findMatchingStoreTemplate(nextName);
+      if (match) {
+        setColor(match.color);
+        setPreferredFormat(match.format);
+        setTags([match.defaultTag]);
+      }
     }
   };
 
@@ -237,6 +295,7 @@ export function CardFormModal({
 
     setSaving(true);
     try {
+      triggerHaptic(12);
       await onSave({
         name: name.trim(),
         number: validation.normalized,
@@ -274,21 +333,39 @@ export function CardFormModal({
               role="dialog"
               aria-modal="true"
               aria-labelledby="card-form-title"
+              drag="y"
+              dragControls={dragControls}
+              dragListener={false}
+              dragConstraints={{ top: 0, bottom: 0 }}
+              dragElastic={{ top: 0, bottom: 0.6 }}
+              onDragEnd={(_, info) => {
+                if (info.offset.y > 110 || info.velocity.y > 500) {
+                  onClose();
+                }
+              }}
               initial={{ y: '100%' }}
               animate={{ y: 0 }}
               exit={{ y: '100%' }}
               transition={{ type: 'spring', damping: 32, stiffness: 360 }}
               className="relative z-10 flex max-h-[92dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-[30px] bg-[#f2f2f7] shadow-2xl dark:bg-[#1c1c1e] sm:rounded-[30px]"
             >
-              {/* iOS sheet grabber + Header */}
-              <div className="border-b border-black/[0.06] bg-white/85 px-5 pt-2.5 pb-3.5 backdrop-blur-xl dark:border-white/[0.08] dark:bg-[#1c1c1e]/90">
-                <div className="mx-auto mb-2.5 h-1.5 w-10 rounded-full bg-zinc-300 dark:bg-zinc-700 sm:hidden" aria-hidden="true" />
+              {/* iOS sheet grabber + Header (swipe-down target) */}
+              <div
+                onPointerDown={(e) => dragControls.start(e)}
+                style={{ touchAction: 'none' }}
+                className="cursor-grab border-b border-black/[0.06] bg-white/85 px-5 pt-2.5 pb-3.5 backdrop-blur-xl active:cursor-grabbing dark:border-white/[0.08] dark:bg-[#1c1c1e]/90"
+              >
+                <div
+                  className="mx-auto mb-2.5 h-1.5 w-10 rounded-full bg-zinc-300 dark:bg-zinc-600 sm:hidden"
+                  aria-hidden="true"
+                />
                 <div className="flex items-center justify-between">
                   <h2 id="card-form-title" className="text-[18px] font-semibold tracking-tight">
                     {initialCard ? t.form.editTitle : t.form.addTitle}
                   </h2>
                   <button
                     type="button"
+                    onPointerDown={(e) => e.stopPropagation()}
                     onClick={onClose}
                     aria-label={t.form.cancel}
                     className="flex h-9 w-9 items-center justify-center rounded-full bg-black/[0.06] text-zinc-700 transition hover:bg-black/[0.1] dark:bg-white/[0.1] dark:text-zinc-200 dark:hover:bg-white/[0.16]"
@@ -319,7 +396,7 @@ export function CardFormModal({
                     type="button"
                     disabled={decodingImage}
                     onClick={() => fileInputRef.current?.click()}
-                    className="flex min-h-12 items-center justify-center gap-2 rounded-2xl border border-zinc-300 bg-white px-3 text-sm font-semibold text-zinc-900 transition hover:bg-zinc-50 disabled:opacity-60 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:bg-zinc-800"
+                    className="flex min-h-12 items-center justify-center gap-2 rounded-2xl border border-zinc-300 bg-white px-3 text-sm font-semibold text-zinc-900 transition hover:bg-zinc-50 disabled:opacity-60 dark:border-zinc-700 dark:bg-[#2c2c2e] dark:text-zinc-100 dark:hover:bg-zinc-700"
                   >
                     <ImageUp className="h-4 w-4 shrink-0" />
                     <span className="truncate">
@@ -361,7 +438,7 @@ export function CardFormModal({
                         onChange={(e) => setTemplateQuery(e.target.value)}
                         placeholder={t.form.templatesSearch}
                         aria-label={t.form.templatesSearch}
-                        className="h-8 w-36 rounded-full border border-zinc-200 bg-white px-3 text-xs text-zinc-900 outline-none focus:border-blue-600 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100"
+                        className="h-8 w-36 rounded-full border border-zinc-200 bg-white px-3 text-xs text-zinc-900 outline-none focus:border-[#007aff] dark:border-zinc-700 dark:bg-[#2c2c2e] dark:text-zinc-100"
                       />
                     </div>
                     <div className="flex gap-2 overflow-x-auto pb-1">
@@ -381,8 +458,8 @@ export function CardFormModal({
                             onClick={() => applyTemplate(tpl)}
                             className={`inline-flex min-h-10 shrink-0 items-center gap-2 rounded-full border px-3.5 text-xs font-semibold transition ${
                               selected
-                                ? 'border-blue-600 bg-blue-50 text-blue-700 dark:border-blue-500 dark:bg-blue-950/60 dark:text-blue-200'
-                                : 'border-zinc-200 bg-white text-zinc-800 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800'
+                                ? 'border-[#007aff] bg-[#007aff]/10 text-[#007aff] dark:border-[#0a84ff] dark:bg-[#0a84ff]/20 dark:text-[#0a84ff]'
+                                : 'border-zinc-200 bg-white text-zinc-800 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-[#2c2c2e] dark:text-zinc-200 dark:hover:bg-zinc-700'
                             }`}
                           >
                             <span
@@ -398,7 +475,7 @@ export function CardFormModal({
                   </div>
                 )}
 
-                {/* 3. Store name */}
+                {/* 3. Store name + smart auto-match pill */}
                 <div>
                   <label
                     htmlFor="card-name"
@@ -411,11 +488,27 @@ export function CardFormModal({
                     type="text"
                     required
                     value={name}
-                    onChange={(e) => setName(e.target.value)}
+                    onChange={(e) => handleNameChange(e.target.value)}
                     placeholder={t.form.namePlaceholder}
                     aria-invalid={showNameError || undefined}
-                    className="min-h-12 w-full rounded-2xl border border-zinc-300 bg-white px-4 text-base text-zinc-900 outline-none transition focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"
+                    className="min-h-12 w-full rounded-2xl border border-zinc-300 bg-white px-4 text-base text-zinc-900 outline-none transition focus:border-[#007aff] focus:ring-2 focus:ring-[#007aff]/20 dark:border-zinc-700 dark:bg-[#2c2c2e] dark:text-zinc-100"
                   />
+                  {suggestedTemplate && (
+                    <button
+                      type="button"
+                      onClick={() => applyTemplate(suggestedTemplate)}
+                      className="mt-2 inline-flex min-h-8 items-center gap-1.5 rounded-full bg-[#007aff]/10 px-3 py-1 text-xs font-semibold text-[#007aff] transition hover:bg-[#007aff]/18 dark:bg-[#0a84ff]/20 dark:text-[#0a84ff]"
+                    >
+                      <Sparkles className="h-3.5 w-3.5" />
+                      <span
+                        className="h-2.5 w-2.5 rounded-full"
+                        style={{ backgroundColor: suggestedTemplate.color }}
+                      />
+                      <span>
+                        {interpolate(t.form.suggestedStore, { name: suggestedTemplate.name })}
+                      </span>
+                    </button>
+                  )}
                   {showNameError && (
                     <p className="mt-1.5 text-xs font-medium text-red-600 dark:text-red-400">
                       {t.form.nameRequired}
@@ -442,7 +535,7 @@ export function CardFormModal({
                     onChange={(e) => setNumber(e.target.value)}
                     placeholder={t.form.numberPlaceholder}
                     aria-invalid={showManualFormatError || showEmptyNumberError || undefined}
-                    className="tabular-nums min-h-12 w-full rounded-2xl border border-zinc-300 bg-white px-4 text-base text-zinc-900 outline-none transition focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"
+                    className="tabular-nums min-h-12 w-full rounded-2xl border border-zinc-300 bg-white px-4 text-base text-zinc-900 outline-none transition focus:border-[#007aff] focus:ring-2 focus:ring-[#007aff]/20 dark:border-zinc-700 dark:bg-[#2c2c2e] dark:text-zinc-100"
                   />
                   {showEmptyNumberError && (
                     <p role="alert" className="mt-1.5 text-xs font-medium text-red-600 dark:text-red-400">
@@ -477,12 +570,12 @@ export function CardFormModal({
                 )}
 
                 {/* 5. Collapsible More Options (Color, Tags, Photos, Notes, Manual Code Type) */}
-                <div className="overflow-hidden rounded-2xl border border-zinc-200/90 bg-white dark:border-zinc-800 dark:bg-zinc-900">
+                <div className="overflow-hidden rounded-2xl border border-zinc-200/90 bg-white dark:border-white/[0.08] dark:bg-[#2c2c2e]">
                   <button
                     type="button"
                     onClick={() => setMoreOpen((v) => !v)}
                     aria-expanded={moreOpen}
-                    className="flex min-h-13 w-full items-center justify-between gap-3 px-4 py-3 text-left transition hover:bg-zinc-50 dark:hover:bg-zinc-800/60"
+                    className="flex min-h-13 w-full items-center justify-between gap-3 px-4 py-3 text-left transition hover:bg-zinc-50 dark:hover:bg-white/[0.04]"
                   >
                     <div className="flex min-w-0 items-center gap-3">
                       <span
@@ -508,7 +601,7 @@ export function CardFormModal({
                   </button>
 
                   {moreOpen && (
-                    <div className="space-y-5 border-t border-zinc-200/80 px-4 py-4 dark:border-zinc-800">
+                    <div className="space-y-5 border-t border-zinc-200/80 px-4 py-4 dark:border-white/[0.08]">
                       {/* Color swatches */}
                       <div>
                         <span className="mb-2 block text-sm font-semibold text-zinc-700 dark:text-zinc-300">
@@ -521,13 +614,16 @@ export function CardFormModal({
                               <button
                                 key={swatch.hex}
                                 type="button"
-                                onClick={() => setColor(swatch.hex)}
+                                onClick={() => {
+                                  setColor(swatch.hex);
+                                  setColorManuallyChosen(true);
+                                }}
                                 aria-label={lang === 'en' ? swatch.labelEn : swatch.labelCs}
                                 aria-pressed={active}
                                 style={{ backgroundColor: swatch.hex }}
                                 className={`flex h-10 w-full items-center justify-center rounded-xl text-white transition ${
                                   active
-                                    ? 'scale-105 ring-2 ring-zinc-900 ring-offset-2 ring-offset-white dark:ring-white dark:ring-offset-zinc-900'
+                                    ? 'scale-105 ring-2 ring-zinc-900 ring-offset-2 ring-offset-white dark:ring-white dark:ring-offset-[#2c2c2e]'
                                     : 'hover:scale-105'
                                 }`}
                               >
@@ -554,8 +650,8 @@ export function CardFormModal({
                                 aria-pressed={active}
                                 className={`min-h-9 rounded-full border px-3 text-xs font-semibold transition ${
                                   active
-                                    ? 'border-blue-600 bg-blue-600 text-white'
-                                    : 'border-zinc-200 bg-zinc-50 text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-950/60 dark:text-zinc-300 dark:hover:bg-zinc-800'
+                                    ? 'border-[#007aff] bg-[#007aff] text-white dark:border-[#0a84ff] dark:bg-[#0a84ff]'
+                                    : 'border-zinc-200 bg-zinc-50 text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-900/60 dark:text-zinc-300 dark:hover:bg-zinc-800'
                                 }`}
                               >
                                 {tag}
@@ -575,12 +671,12 @@ export function CardFormModal({
                               }
                             }}
                             placeholder={t.form.customTagPlaceholder}
-                            className="min-h-10 flex-1 rounded-xl border border-zinc-300 bg-white px-3 text-sm text-zinc-900 outline-none focus:border-blue-600 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
+                            className="min-h-10 flex-1 rounded-xl border border-zinc-300 bg-white px-3 text-sm text-zinc-900 outline-none focus:border-[#007aff] dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"
                           />
                           <button
                             type="button"
                             onClick={handleAddCustomTag}
-                            className="inline-flex min-h-10 items-center gap-1 rounded-xl border border-zinc-300 bg-white px-3 text-xs font-semibold text-zinc-800 transition hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-200 dark:hover:bg-zinc-800"
+                            className="inline-flex min-h-10 items-center gap-1 rounded-xl border border-zinc-300 bg-white px-3 text-xs font-semibold text-zinc-800 transition hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
                           >
                             <Plus className="h-3.5 w-3.5" />
                             {t.form.addTag}
@@ -614,7 +710,7 @@ export function CardFormModal({
                           ).map((slot) => (
                             <div
                               key={slot.side}
-                              className="flex flex-col rounded-2xl border border-zinc-200 bg-zinc-50/70 p-2.5 dark:border-zinc-800 dark:bg-zinc-950/60"
+                              className="flex flex-col rounded-2xl border border-zinc-200 bg-zinc-50/70 p-2.5 dark:border-zinc-700 dark:bg-zinc-900/60"
                             >
                               <span className="mb-1.5 text-xs font-semibold text-zinc-600 dark:text-zinc-400">
                                 {slot.label}
@@ -630,7 +726,7 @@ export function CardFormModal({
                                     <button
                                       type="button"
                                       onClick={() => slot.ref.current?.click()}
-                                      className="min-h-8 flex-1 rounded-xl border border-zinc-200 bg-white text-xs font-semibold text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200"
+                                      className="min-h-8 flex-1 rounded-xl border border-zinc-200 bg-white text-xs font-semibold text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
                                     >
                                       {t.form.photoReplace}
                                     </button>
@@ -638,7 +734,7 @@ export function CardFormModal({
                                       type="button"
                                       onClick={slot.clear}
                                       aria-label={t.form.photoRemove}
-                                      className="flex min-h-8 w-8 items-center justify-center rounded-xl border border-red-200 bg-white text-red-600 hover:bg-red-50 dark:border-red-900/50 dark:bg-zinc-900 dark:text-red-400"
+                                      className="flex min-h-8 w-8 items-center justify-center rounded-xl border border-red-200 bg-white text-red-600 hover:bg-red-50 dark:border-red-900/50 dark:bg-zinc-800 dark:text-red-400"
                                     >
                                       <Trash2 className="h-3.5 w-3.5" />
                                     </button>
@@ -649,7 +745,7 @@ export function CardFormModal({
                                   type="button"
                                   disabled={compressingSide === slot.side}
                                   onClick={() => slot.ref.current?.click()}
-                                  className="flex aspect-[1.6/1] w-full flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-zinc-300 bg-white text-xs font-semibold text-zinc-500 transition hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-400"
+                                  className="flex aspect-[1.6/1] w-full flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-zinc-300 bg-white text-xs font-semibold text-zinc-500 transition hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800/70 dark:text-zinc-400"
                                 >
                                   <ImagePlus className="h-4 w-4" />
                                   <span>
@@ -685,7 +781,7 @@ export function CardFormModal({
                           value={notes}
                           onChange={(e) => setNotes(e.target.value)}
                           placeholder={t.form.notesPlaceholder}
-                          className="min-h-11 w-full rounded-xl border border-zinc-300 bg-white px-3.5 text-sm text-zinc-900 outline-none focus:border-blue-600 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
+                          className="min-h-11 w-full rounded-xl border border-zinc-300 bg-white px-3.5 text-sm text-zinc-900 outline-none focus:border-[#007aff] dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"
                         />
                       </div>
 
@@ -703,7 +799,7 @@ export function CardFormModal({
                           onChange={(e) =>
                             setFormatOverride(e.target.value as BarcodeFormat | 'auto')
                           }
-                          className="min-h-11 w-full rounded-xl border border-zinc-300 bg-white px-3.5 text-sm text-zinc-900 outline-none focus:border-blue-600 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
+                          className="min-h-11 w-full rounded-xl border border-zinc-300 bg-white px-3.5 text-sm text-zinc-900 outline-none focus:border-[#007aff] dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"
                         >
                           <option value="auto">{t.form.formatAuto}</option>
                           {BARCODE_FORMATS.map((f) => (
