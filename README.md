@@ -5,7 +5,7 @@
 # Kartičky
 
 **Minimalistická, 100% offline PWA peněženka pro věrnostní karty a slevové kódy.**  
-Navržená pro rychlé zobrazení kódu u pokladny na **2 klepnutí** — bez reklam, účtů a sledování.
+Navržená v nativním iOS / Apple Wallet stylu pro bleskové ukázání kódu u pokladny — bez reklam, účtů a sledování.
 
 [![React](https://img.shields.io/badge/React-19-149eca?style=flat-square&logo=react&logoColor=white)](https://react.dev)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.7-3178c6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org)
@@ -19,12 +19,12 @@ Navržená pro rychlé zobrazení kódu u pokladny na **2 klepnutí** — bez re
 
 ## Klíčové funkce
 
-- **Přehled ve stylu Apple Wallet**: Mřížka karet s barvou obchodu a iniciálami, vyhledávání, filtrování podle štítků (*Potraviny, Lékárna, Sport…*), řazení a oblíbené nahoře.
-- **80+ šablon českých obchodů**: Rychlé předvyplnění s vyhledáváním pro *Lidl Plus, Albert, BILLA, Tesco, Kaufland, PENNY, Globus, makro, dm, ROSSMANN, Teta, Dr.Max, BENU, IKEA, OBI, HORNBACH, BAUHAUS, Decathlon, Alza, DATART, H&M, Deichmann, ORLEN, MOL, Shell, Starbucks, Cinema City, Super zoo* a desítky dalších.
-- **Skenování i fotky líc–rub**: Živý sken zadní kamerou, dekódování ze screenshotu, ruční zadání a volitelné fotky přední/zadní strany karty (komprimovaně v IndexedDB).
-- **Pokladní režim**: Ostrý kód na čistě bílém podkladu, kopírování čísla, **Screen Wake Lock** a připomínka jasu.
-- **Sdílení jedné karty QR kódem**: Rychlé předání konkrétní kartičky partnerovi bez exportu celé peněženky.
-- **Ochrana dat na iOS a 100% soukromí**: Vše jen v zařízení, `storage.persist()`, JSON záloha přes Web Share API (iCloud / Soubory) a 30denní připomínka.
+- **Apple Wallet vzhled & štos karet**: Přepínání mezi mřížkou a skládaným štosem karet, plovoucí spodní ostrůvek (*Floating Island*), vyhledávání, filtrování podle štítků (*Potraviny, Lékárna, Sport…*) a řazení podle *Nejčastěji používaných*.
+- **Pokladní fullscreen režim & iOS gesta**: Klepnutí na čárový kód jej zvětší přes celý bílý displej (otočený o **90° na šířku** pro laserové čtečky), **Screen Wake Lock** drží rozsvícený displej, detail i formulář lze stáhnout prstem dolů (*Swipe-to-dismiss*) a podržení karty otevře rychlé kontextové menu.
+- **82 šablon českých obchodů & chytré našeptávání**: Rychlý výběr i automatické párování barvy a štítku při psaní názvu (*Lidl Plus, Albert, BILLA, Tesco, Kaufland, PENNY, Globus, dm, ROSSMANN, Dr.Max, BENU, IKEA, Alza, Decathlon, Baťa, ORLEN…*).
+- **Rychlý sken s baterkou & fotky líc–rub**: Podržení `+` rovnou spustí kameru (hardwarový `BarcodeDetector` + `@zxing/browser` fallback + přisvícení bleskem), automaticky rozpozná typ kódu a umožní uložit fotky přední/zadní strany s 1×/2× lupou.
+- **Sdílení jedné karty odkazem i QR kódem**: Pošlete konkrétní kartičku přes iMessage / AirDrop / WhatsApp (`/?import=KARTICKY1:...`) nebo ji ukažte jako QR kód.
+- **Ochrana dat na iOS a 100% soukromí**: Vše jen v IndexedDB zařízení, `storage.persist()`, JSON záloha přes Web Share API (iCloud / Soubory) a 30denní připomínka.
 
 ---
 
@@ -46,10 +46,13 @@ npm run preview  # lokální náhled buildu
 
 ## Podrobná dokumentace
 
-1. [Podporované formáty kódů a QR sdílení](docs/BARCODES.md)
-2. [Nasazení zdarma s HTTPS (Vercel, Netlify, GitHub Pages)](docs/DEPLOYMENT.md)
+1. [Přehled funkcí a pokladních iOS gest](docs/FEATURES.md)
+2. [Podporované formáty kódů, skener s baterkou a sdílení](docs/BARCODES.md)
 3. [Instalace na iPhone (Safari) a ochrana dat na iOS](docs/IOS_GUIDE.md)
-4. [Architektura a struktura projektu](docs/ARCHITECTURE.md)
+4. [Nasazení zdarma s HTTPS (Vercel, Netlify, GitHub Pages)](docs/DEPLOYMENT.md)
+5. [Architektura a modulární struktura projektu](docs/ARCHITECTURE.md)
+6. [Testování a kontrolní seznam pro iPhone](docs/TESTING.md)
+7. [Historie verzí (Changelog)](CHANGELOG.md)
 
 ---
 
