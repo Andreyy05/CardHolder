@@ -1,14 +1,15 @@
-import { useRef } from 'react';
 import { motion } from 'framer-motion';
 import { Image as ImageIcon, Star } from 'lucide-react';
 import type { Card } from '../db';
+import { useLongPress } from '../hooks/useLongPress';
 import { getCardInitials, getContrastingTextColor } from '../lib/colors';
 import { triggerHaptic } from '../lib/haptics';
 import { useI18n } from '../i18n';
+import type { ViewMode } from '../types/card';
 
 interface CardTileProps {
   card: Card;
-  layoutMode?: 'grid' | 'stack';
+  layoutMode?: ViewMode;
   stackIndex?: number;
   onSelect: (card: Card) => void;
   onToggleFavorite: (id: string) => void;
@@ -30,37 +31,14 @@ export function CardTile({
   const firstTag = card.tags?.[0];
   const hasPhotos = Boolean(card.frontImage || card.backImage);
 
-  const holdTimerRef = useRef<number | null>(null);
-  const startPosRef = useRef<{ x: number; y: number } | null>(null);
-  const didLongPressRef = useRef(false);
-
-  const clearHold = () => {
-    if (holdTimerRef.current !== null) {
-      window.clearTimeout(holdTimerRef.current);
-      holdTimerRef.current = null;
-    }
-  };
-
-  const handlePointerDown = (e: React.PointerEvent) => {
-    if (!onLongPress) return;
-    didLongPressRef.current = false;
-    startPosRef.current = { x: e.clientX, y: e.clientY };
-    clearHold();
-    holdTimerRef.current = window.setTimeout(() => {
-      didLongPressRef.current = true;
+  const longPress = useLongPress({
+    delayMs: 450,
+    onLongPress: () => {
+      if (!onLongPress) return;
       triggerHaptic(18);
       onLongPress(card);
-    }, 450);
-  };
-
-  const handlePointerMove = (e: React.PointerEvent) => {
-    if (!startPosRef.current) return;
-    const dx = Math.abs(e.clientX - startPosRef.current.x);
-    const dy = Math.abs(e.clientY - startPosRef.current.y);
-    if (dx > 10 || dy > 10) {
-      clearHold();
-    }
-  };
+    },
+  });
 
   const cardStyle = {
     backgroundColor: card.color,
@@ -80,6 +58,35 @@ export function CardTile({
     </span>
   );
 
+  const sharedInteractiveProps = {
+    role: 'button' as const,
+    tabIndex: 0,
+    onPointerDown: longPress.onPointerDown,
+    onPointerMove: longPress.onPointerMove,
+    onPointerUp: longPress.onPointerUp,
+    onPointerCancel: longPress.onPointerCancel,
+    onContextMenu: (e: React.MouseEvent) => {
+      if (onLongPress) {
+        e.preventDefault();
+        triggerHaptic(14);
+        onLongPress(card);
+      }
+    },
+    onClick: () => {
+      if (longPress.consumeLongPress()) return;
+      triggerHaptic(8);
+      onSelect(card);
+    },
+    onKeyDown: (e: React.KeyboardEvent) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        onSelect(card);
+      }
+    },
+    'aria-label': card.name,
+    style: cardStyle,
+  };
+
   if (layoutMode === 'stack') {
     return (
       <motion.div
@@ -93,35 +100,7 @@ export function CardTile({
         className={stackIndex > 0 ? '-mt-8' : ''}
       >
         <div
-          role="button"
-          tabIndex={0}
-          onPointerDown={handlePointerDown}
-          onPointerMove={handlePointerMove}
-          onPointerUp={clearHold}
-          onPointerCancel={clearHold}
-          onContextMenu={(e) => {
-            if (onLongPress) {
-              e.preventDefault();
-              triggerHaptic(14);
-              onLongPress(card);
-            }
-          }}
-          onClick={() => {
-            if (didLongPressRef.current) {
-              didLongPressRef.current = false;
-              return;
-            }
-            triggerHaptic(8);
-            onSelect(card);
-          }}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' || e.key === ' ') {
-              e.preventDefault();
-              onSelect(card);
-            }
-          }}
-          aria-label={card.name}
-          style={cardStyle}
+          {...sharedInteractiveProps}
           className="relative flex min-h-[104px] w-full cursor-pointer select-none items-start justify-between gap-3 overflow-hidden rounded-[24px] px-5 pt-4 pb-11 shadow-[0_-4px_18px_rgba(0,0,0,0.16)] ring-1 ring-white/18 transition-transform hover:-translate-y-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#007aff]"
         >
           <div className="flex min-w-0 items-center gap-3.5">
@@ -183,35 +162,7 @@ export function CardTile({
       className="relative"
     >
       <div
-        role="button"
-        tabIndex={0}
-        onPointerDown={handlePointerDown}
-        onPointerMove={handlePointerMove}
-        onPointerUp={clearHold}
-        onPointerCancel={clearHold}
-        onContextMenu={(e) => {
-          if (onLongPress) {
-            e.preventDefault();
-            triggerHaptic(14);
-            onLongPress(card);
-          }
-        }}
-        onClick={() => {
-          if (didLongPressRef.current) {
-            didLongPressRef.current = false;
-            return;
-          }
-          triggerHaptic(8);
-          onSelect(card);
-        }}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            onSelect(card);
-          }
-        }}
-        aria-label={card.name}
-        style={cardStyle}
+        {...sharedInteractiveProps}
         className="group relative flex aspect-[1.58/1] w-full cursor-pointer select-none flex-col justify-between overflow-hidden rounded-[22px] p-4 shadow-md ring-1 ring-black/8 transition-shadow hover:shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#007aff] dark:ring-white/10"
       >
         <div className="flex items-start justify-between gap-2">
