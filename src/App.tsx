@@ -23,6 +23,7 @@ import {
   parseBackupJson,
   readBackupMetaFromLocalStorage,
 } from './lib/backup';
+import { extractSharedCardFromSearch, type SharedCardData } from './lib/shareCard';
 import { useInstallPrompt } from './hooks/useInstallPrompt';
 import { useTheme } from './hooks/useTheme';
 import { interpolate, useI18n } from './i18n';
@@ -37,12 +38,16 @@ export function App() {
   const { theme, setTheme } = useTheme();
   const { showSafariBanner, dismissSafariBanner } = useInstallPrompt();
 
-  const cards = useLiveQuery(() => db.cards.toArray(), [], [] as Card[]);
+  // Returns undefined while IndexedDB performs initial load (prevents empty-state flash)
+  const cards = useLiveQuery(() => db.cards.toArray(), []);
+  const loadedCards = cards ?? [];
 
   const [activeTab, setActiveTab] = useState<ActiveTab>('home');
   const [selectedCardId, setSelectedCardId] = useState<string | null>(null);
   const [formOpen, setFormOpen] = useState(false);
   const [editingCard, setEditingCard] = useState<Card | null>(null);
+  const [prefillSharedCard, setPrefillSharedCard] = useState<SharedCardData | null>(null);
+  const [autoStartScanner, setAutoStartScanner] = useState(false);
   const [persistStatus, setPersistStatus] = useState<PersistStatus>('unsupported');
   const [backupMeta, setBackupMeta] = useState(() => readBackupMetaFromLocalStorage());
   const [toast, setToast] = useState<string | null>(null);
@@ -57,7 +62,7 @@ export function App() {
     toastTimerRef.current = window.setTimeout(() => setToast(null), 3200);
   }, []);
 
-  // Request persistent storage on startup (critical on iOS Safari) and sync backup metadata
+  // Request persistent storage, sync backup meta, and check incoming ?import=KARTICKY1:... link
   useEffect(() => {
     void requestPersistentStorage().then(setPersistStatus);
     void (async () => {
@@ -71,25 +76,48 @@ export function App() {
         setBackupMeta({ lastBackupAt: mergedLast, hasEverBackedUp: mergedEver });
       } catch {}
     })();
+
+    const sharedFromUrl = extractSharedCardFromSearch(window.location.search);
+    if (sharedFromUrl) {
+      window.history.replaceState({}, '', window.location.pathname + window.location.hash);
+      setEditingCard(null);
+      setAutoStartScanner(false);
+      setPrefillSharedCard(sharedFromUrl);
+      setFormOpen(true);
+    }
   }, []);
 
   const selectedCard = useMemo(
-    () => (selectedCardId ? cards.find((c) => c.id === selectedCardId) ?? null : null),
-    [cards, selectedCardId]
+    () => (selectedCardId ? loadedCards.find((c) => c.id === selectedCardId) ?? null : null),
+    [loadedCards, selectedCardId]
   );
 
   const backupStatus = useMemo(
-    () => evaluateBackupStatus(cards.length, backupMeta.lastBackupAt, backupMeta.hasEverBackedUp),
-    [cards.length, backupMeta]
+    () =>
+      cards === undefined
+        ? { kind: 'ok' as const, daysSinceBackup: null }
+        : evaluateBackupStatus(cards.length, backupMeta.lastBackupAt, backupMeta.hasEverBackedUp),
+    [cards, backupMeta]
   );
 
   const handleOpenAdd = useCallback(() => {
     setEditingCard(null);
+    setPrefillSharedCard(null);
+    setAutoStartScanner(false);
+    setFormOpen(true);
+  }, []);
+
+  const handleQuickScanCard = useCallback(() => {
+    setEditingCard(null);
+    setPrefillSharedCard(null);
+    setAutoStartScanner(true);
     setFormOpen(true);
   }, []);
 
   const handleOpenEdit = useCallback((card: Card) => {
     setEditingCard(card);
+    setPrefillSharedCard(null);
+    setAutoStartScanner(false);
     setFormOpen(true);
   }, []);
 
@@ -106,7 +134,7 @@ export function App() {
 
   const handleDeleteCard = useCallback(async (id: string) => {
     await deleteCard(id);
-    setSelectedCardId(null);
+    setSelectedCardId((prev) => (prev === id ? null : prev));
   }, []);
 
   const handleToggleFavorite = useCallback((id: string) => {
@@ -118,12 +146,12 @@ export function App() {
   }, []);
 
   const handleExportBackup = useCallback(async () => {
-    if (cards.length === 0) return;
-    const outcome = await exportBackupFile(cards, `${t.appName} – záloha`);
+    if (loadedCards.length === 0) return;
+    const outcome = await exportBackupFile(loadedCards, `${t.appName} – záloha`);
     if (outcome === 'cancelled') return;
     setBackupMeta({ lastBackupAt: Date.now(), hasEverBackedUp: true });
     showToast(outcome === 'shared' ? t.backup.exportShared : t.backup.exportDownloaded);
-  }, [cards, showToast, t]);
+  }, [loadedCards, showToast, t]);
 
   const handleTriggerImport = useCallback(() => {
     importInputRef.current?.click();
@@ -147,7 +175,7 @@ export function App() {
       return;
     }
 
-    if (cards.length === 0) {
+    if (loadedCards.length === 0) {
       const count = await importCardsToDb(parsed.cards, 'merge');
       showToast(interpolate(t.backup.importSuccess, { count }));
     } else {
@@ -173,6 +201,8 @@ export function App() {
             showSafariBanner={showSafariBanner}
             onDismissSafariBanner={dismissSafariBanner}
             onSelectCard={(card) => setSelectedCardId(card.id)}
+            onEditCard={handleOpenEdit}
+            onDeleteCard={handleDeleteCard}
             onToggleFavorite={handleToggleFavorite}
             onAddCard={handleOpenAdd}
             onExportBackup={handleExportBackup}
@@ -184,7 +214,7 @@ export function App() {
             onSetTheme={setTheme}
             persistStatus={persistStatus}
             lastBackupAt={backupMeta.lastBackupAt}
-            cardCount={cards.length}
+            cardCount={loadedCards.length}
             onExportBackup={handleExportBackup}
             onImportBackup={handleTriggerImport}
           />
@@ -195,6 +225,7 @@ export function App() {
         activeTab={activeTab}
         onSelectTab={setActiveTab}
         onAddCard={handleOpenAdd}
+        onQuickScanCard={handleQuickScanCard}
       />
 
       <AnimatePresence>
@@ -214,8 +245,14 @@ export function App() {
       <CardFormModal
         open={formOpen}
         initialCard={editingCard}
+        prefillData={prefillSharedCard}
+        autoStartScanner={autoStartScanner}
         onSave={handleSaveCard}
-        onClose={() => setFormOpen(false)}
+        onClose={() => {
+          setFormOpen(false);
+          setPrefillSharedCard(null);
+          setAutoStartScanner(false);
+        }}
       />
 
       {/* Import merge vs replace prompt */}
@@ -225,7 +262,7 @@ export function App() {
             role="dialog"
             aria-modal="true"
             aria-labelledby="import-mode-title"
-            className="w-full max-w-sm rounded-3xl border border-zinc-200 bg-white p-6 shadow-2xl dark:border-zinc-800 dark:bg-zinc-900"
+            className="w-full max-w-sm rounded-[28px] bg-white p-6 shadow-2xl ring-1 ring-black/8 dark:bg-[#1c1c1e] dark:ring-white/12"
           >
             <h2 id="import-mode-title" className="text-lg font-semibold">
               {t.backup.importModeTitle}
@@ -237,21 +274,21 @@ export function App() {
               <button
                 type="button"
                 onClick={() => void handleCompleteImport('merge')}
-                className="min-h-12 w-full rounded-2xl bg-blue-600 px-4 text-sm font-semibold text-white transition hover:bg-blue-700"
+                className="min-h-12 w-full rounded-full bg-[#007aff] px-4 text-sm font-semibold text-white transition hover:bg-[#006be0] dark:bg-[#0a84ff]"
               >
                 {t.backup.importMerge}
               </button>
               <button
                 type="button"
                 onClick={() => void handleCompleteImport('replace')}
-                className="min-h-12 w-full rounded-2xl border border-red-300 bg-red-50 px-4 text-sm font-semibold text-red-700 transition hover:bg-red-100 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300"
+                className="min-h-12 w-full rounded-full bg-red-500/12 px-4 text-sm font-semibold text-[#ff3b30] transition hover:bg-red-500/20 dark:text-[#ff453a]"
               >
                 {t.backup.importReplace}
               </button>
               <button
                 type="button"
                 onClick={() => setPendingImportCards(null)}
-                className="min-h-11 w-full rounded-2xl px-4 text-sm font-semibold text-zinc-500 transition hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-800"
+                className="min-h-11 w-full rounded-full px-4 text-sm font-semibold text-zinc-500 transition hover:bg-black/5 dark:text-zinc-400 dark:hover:bg-white/10"
               >
                 {t.detail.cancel}
               </button>
@@ -274,7 +311,7 @@ export function App() {
         <div
           role="status"
           aria-live="polite"
-          className="fixed top-4 left-1/2 z-50 -translate-x-1/2 rounded-full bg-zinc-900 px-5 py-2.5 text-sm font-semibold text-white shadow-xl dark:bg-zinc-100 dark:text-zinc-950"
+          className="ios-glass fixed top-4 left-1/2 z-50 -translate-x-1/2 rounded-full px-5 py-2.5 text-sm font-semibold text-black ring-1 ring-black/8 dark:text-white dark:ring-white/16"
           style={{ top: 'max(1rem, env(safe-area-inset-top, 0px))' }}
         >
           {toast}

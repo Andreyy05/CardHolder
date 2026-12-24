@@ -1,5 +1,7 @@
+import { useRef } from 'react';
 import { motion } from 'framer-motion';
 import { CreditCard, Plus, Settings } from 'lucide-react';
+import { triggerHaptic } from '../lib/haptics';
 import { useI18n } from '../i18n';
 
 export type ActiveTab = 'home' | 'settings';
@@ -8,10 +10,25 @@ interface BottomNavProps {
   activeTab: ActiveTab;
   onSelectTab: (tab: ActiveTab) => void;
   onAddCard: () => void;
+  onQuickScanCard: () => void;
 }
 
-export function BottomNav({ activeTab, onSelectTab, onAddCard }: BottomNavProps) {
+export function BottomNav({
+  activeTab,
+  onSelectTab,
+  onAddCard,
+  onQuickScanCard,
+}: BottomNavProps) {
   const { t } = useI18n();
+  const holdTimerRef = useRef<number | null>(null);
+  const didLongPressRef = useRef(false);
+
+  const clearHoldTimer = () => {
+    if (holdTimerRef.current !== null) {
+      window.clearTimeout(holdTimerRef.current);
+      holdTimerRef.current = null;
+    }
+  };
 
   const renderTab = (id: ActiveTab, label: string, Icon: typeof CreditCard) => {
     const active = activeTab === id;
@@ -19,7 +36,10 @@ export function BottomNav({ activeTab, onSelectTab, onAddCard }: BottomNavProps)
       <button
         key={id}
         type="button"
-        onClick={() => onSelectTab(id)}
+        onClick={() => {
+          triggerHaptic(8);
+          onSelectTab(id);
+        }}
         aria-current={active ? 'page' : undefined}
         className={`relative flex h-12 min-w-[104px] items-center justify-center gap-2 rounded-full px-4 text-[13px] font-semibold transition-colors ${
           active
@@ -63,9 +83,30 @@ export function BottomNav({ activeTab, onSelectTab, onAddCard }: BottomNavProps)
           <motion.button
             type="button"
             whileTap={{ scale: 0.9 }}
-            onClick={onAddCard}
+            onContextMenu={(e) => e.preventDefault()}
+            onPointerDown={() => {
+              didLongPressRef.current = false;
+              clearHoldTimer();
+              holdTimerRef.current = window.setTimeout(() => {
+                didLongPressRef.current = true;
+                triggerHaptic([14, 24, 14]);
+                onQuickScanCard();
+              }, 420);
+            }}
+            onPointerUp={clearHoldTimer}
+            onPointerCancel={clearHoldTimer}
+            onPointerLeave={clearHoldTimer}
+            onClick={() => {
+              if (didLongPressRef.current) {
+                didLongPressRef.current = false;
+                return;
+              }
+              triggerHaptic(10);
+              onAddCard();
+            }}
             aria-label={t.nav.addCard}
-            className="mx-0.5 flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#007aff] text-white shadow-[0_4px_14px_rgba(0,122,255,0.42)] transition hover:bg-[#006be0] dark:bg-[#0a84ff] dark:shadow-[0_4px_16px_rgba(10,132,255,0.45)] dark:hover:bg-[#2190ff]"
+            title={t.nav.addCard}
+            className="mx-0.5 flex h-12 w-12 shrink-0 select-none items-center justify-center rounded-full bg-[#007aff] text-white shadow-[0_4px_14px_rgba(0,122,255,0.42)] transition hover:bg-[#006be0] dark:bg-[#0a84ff] dark:shadow-[0_4px_16px_rgba(10,132,255,0.45)] dark:hover:bg-[#2190ff]"
           >
             <Plus className="h-6 w-6 stroke-[2.5]" />
           </motion.button>
