@@ -258,3 +258,29 @@ export function mapZxingFormat(zxingFormat: number): BarcodeFormat {
       return 'code128';
   }
 }
+
+/**
+ * Maps Web BarcodeDetector format strings to our BarcodeFormat.
+ */
+export function mapDetectorFormat(detectorFormat: string): BarcodeFormat {
+  switch (detectorFormat.toLowerCase()) {
+    case 'ean_13':
+      return 'ean13';
+    case 'ean_8':
+      return 'ean8';
+    case 'upc_a':
+      return 'upca';
+    case 'code_39':
+      return 'code39';
+    case 'code_128':
+      return 'code128';
+    case 'qr_code':
+      return 'qrcode';
+    case 'pdf417':
+      return 'pdf417';
+    case 'data_matrix':
+      return 'datamatrix';
+    default:
+      return 'code128';
+  }
+}
