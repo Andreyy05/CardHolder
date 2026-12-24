@@ -3,6 +3,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { AnimatePresence } from 'framer-motion';
 import {
   addCard,
+  clearAllCardLocations,
   db,
   deleteCard,
   getMetaValue,
@@ -25,6 +26,7 @@ import {
 } from './lib/backup';
 import { extractSharedCardFromSearch, type SharedCardData } from './lib/shareCard';
 import { useInstallPrompt } from './hooks/useInstallPrompt';
+import { useNearbyCards } from './hooks/useNearbyCards';
 import { useTheme } from './hooks/useTheme';
 import { interpolate, useI18n } from './i18n';
 import { BottomNav, type ActiveTab } from './components/BottomNav';
@@ -42,6 +44,8 @@ export function App() {
 
   const cards = useLiveQuery(() => db.cards.toArray(), []);
   const loadedCards = cards ?? [];
+  const nearby = useNearbyCards(cards);
+  const { rememberCardHere } = nearby;
 
   const [activeTab, setActiveTab] = useState<ActiveTab>('home');
   const [selectedCardId, setSelectedCardId] = useState<string | null>(null);
@@ -143,7 +147,21 @@ export function App() {
 
   const handleMarkUsed = useCallback((id: string) => {
     void markCardUsed(id);
-  }, []);
+    void rememberCardHere(id);
+  }, [rememberCardHere]);
+
+  const handleSetLocationEnabled = useCallback(
+    async (enabled: boolean) => {
+      const result = await nearby.setEnabled(enabled);
+      if (result === 'denied') showToast(t.settings.locationDenied);
+    },
+    [nearby, showToast, t]
+  );
+
+  const handleClearPlaces = useCallback(async () => {
+    await clearAllCardLocations();
+    showToast(t.settings.locationCleared);
+  }, [showToast, t]);
 
   const handleExportBackup = useCallback(async () => {
     if (loadedCards.length === 0) return;
@@ -197,6 +215,7 @@ export function App() {
         {activeTab === 'home' ? (
           <HomePage
             cards={cards}
+            nearbyCards={nearby.nearbyCards}
             backupStatus={backupStatus}
             showSafariBanner={showSafariBanner}
             onDismissSafariBanner={dismissSafariBanner}
@@ -217,6 +236,11 @@ export function App() {
             cardCount={loadedCards.length}
             onExportBackup={handleExportBackup}
             onImportBackup={handleTriggerImport}
+            locationEnabled={nearby.enabled}
+            locationStatus={nearby.status}
+            savedPlacesCount={nearby.savedPlacesCount}
+            onSetLocationEnabled={(value) => void handleSetLocationEnabled(value)}
+            onClearPlaces={() => void handleClearPlaces()}
           />
         )}
       </main>
