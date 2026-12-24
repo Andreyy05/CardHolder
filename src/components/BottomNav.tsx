@@ -46,13 +46,13 @@ export function BottomNav({ activeTab, onSelectTab, onAddCard }: BottomNavProps)
       {/* Subtle bottom fade so cards scrolling under the floating island dissolve softly */}
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed inset-x-0 bottom-0 z-10 h-24 bg-gradient-to-t from-[#f2f2f7] via-[#f2f2f7]/65 to-transparent dark:from-black dark:via-black/70"
+        className="pointer-events-none fixed inset-x-0 bottom-0 z-10 h-18 bg-gradient-to-t from-[#f2f2f7] via-[#f2f2f7]/60 to-transparent dark:from-black dark:via-black/65"
       />
 
       {/* Unified Floating Island */}
       <div
         className="pointer-events-none fixed inset-x-0 z-20 flex justify-center px-4"
-        style={{ bottom: 'calc(1.1rem + env(safe-area-inset-bottom, 0px))' }}
+        style={{ bottom: 'max(0.6rem, calc(env(safe-area-inset-bottom, 0px) - 10px))' }}
       >
         <nav
           aria-label="Hlavní navigace"
