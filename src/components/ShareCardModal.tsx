@@ -1,8 +1,9 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { X } from 'lucide-react';
+import { Check, Share2, X } from 'lucide-react';
 import type { Card } from '../db';
-import { encodeSharedCard } from '../lib/shareCard';
+import { triggerHaptic } from '../lib/haptics';
+import { buildShareCardUrl, encodeSharedCard } from '../lib/shareCard';
 import { useI18n } from '../i18n';
 import { BarcodeCanvas } from './BarcodeCanvas';
 
@@ -13,7 +14,33 @@ interface ShareCardModalProps {
 
 export function ShareCardModal({ card, onClose }: ShareCardModalProps) {
   const { t } = useI18n();
+  const [linkCopied, setLinkCopied] = useState(false);
+
   const payload = useMemo(() => (card ? encodeSharedCard(card) : ''), [card]);
+  const shareUrl = useMemo(() => (card ? buildShareCardUrl(card) : ''), [card]);
+
+  const handleShareLink = async () => {
+    if (!card) return;
+    triggerHaptic(10);
+
+    if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+      try {
+        await navigator.share({
+          title: `${t.appName} – ${card.name}`,
+          url: shareUrl,
+        });
+        return;
+      } catch (err) {
+        if (err instanceof Error && err.name === 'AbortError') return;
+      }
+    }
+
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      setLinkCopied(true);
+      window.setTimeout(() => setLinkCopied(false), 2400);
+    } catch {}
+  };
 
   return (
     <AnimatePresence>
@@ -75,13 +102,33 @@ export function ShareCardModal({ card, onClose }: ShareCardModalProps) {
               </p>
             )}
 
-            <button
-              type="button"
-              onClick={onClose}
-              className="mt-5 min-h-12 w-full rounded-full bg-[#007aff] px-4 text-[15px] font-semibold text-white transition active:scale-[0.98] hover:bg-[#006be0] dark:bg-[#0a84ff] dark:hover:bg-[#2190ff]"
-            >
-              {t.detail.shareClose}
-            </button>
+            <div className="mt-5 flex flex-col gap-2">
+              <button
+                type="button"
+                onClick={() => void handleShareLink()}
+                className="flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-[#007aff] px-4 text-[15px] font-semibold text-white transition active:scale-[0.98] hover:bg-[#006be0] dark:bg-[#0a84ff] dark:hover:bg-[#2190ff]"
+              >
+                {linkCopied ? (
+                  <>
+                    <Check className="h-4 w-4" />
+                    <span>{t.detail.shareLinkCopied}</span>
+                  </>
+                ) : (
+                  <>
+                    <Share2 className="h-4 w-4" />
+                    <span>{t.detail.shareLinkBtn}</span>
+                  </>
+                )}
+              </button>
+
+              <button
+                type="button"
+                onClick={onClose}
+                className="min-h-11 w-full rounded-full bg-black/[0.06] px-4 text-[14px] font-semibold text-zinc-800 transition hover:bg-black/[0.1] dark:bg-white/[0.1] dark:text-zinc-200 dark:hover:bg-white/[0.15]"
+              >
+                {t.detail.shareClose}
+              </button>
+            </div>
           </motion.div>
         </div>
       )}
