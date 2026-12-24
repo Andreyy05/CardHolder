@@ -29,6 +29,8 @@ import { useTheme } from './hooks/useTheme';
 import { interpolate, useI18n } from './i18n';
 import { BottomNav, type ActiveTab } from './components/BottomNav';
 import { CardFormModal } from './components/CardFormModal';
+import { ImportModeDialog } from './components/ImportModeDialog';
+import { ToastBanner } from './components/ToastBanner';
 import { HomePage } from './pages/HomePage';
 import { CardDetailPage } from './pages/CardDetailPage';
 import { SettingsPage } from './pages/SettingsPage';
@@ -38,7 +40,6 @@ export function App() {
   const { theme, setTheme } = useTheme();
   const { showSafariBanner, dismissSafariBanner } = useInstallPrompt();
 
-  // Returns undefined while IndexedDB performs initial load (prevents empty-state flash)
   const cards = useLiveQuery(() => db.cards.toArray(), []);
   const loadedCards = cards ?? [];
 
@@ -62,7 +63,6 @@ export function App() {
     toastTimerRef.current = window.setTimeout(() => setToast(null), 3200);
   }, []);
 
-  // Request persistent storage, sync backup meta, and check incoming ?import=KARTICKY1:... link
   useEffect(() => {
     void requestPersistentStorage().then(setPersistStatus);
     void (async () => {
@@ -255,49 +255,12 @@ export function App() {
         }}
       />
 
-      {/* Import merge vs replace prompt */}
-      {pendingImportCards && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="import-mode-title"
-            className="w-full max-w-sm rounded-[28px] bg-white p-6 shadow-2xl ring-1 ring-black/8 dark:bg-[#1c1c1e] dark:ring-white/12"
-          >
-            <h2 id="import-mode-title" className="text-lg font-semibold">
-              {t.backup.importModeTitle}
-            </h2>
-            <p className="mt-1.5 text-sm text-zinc-600 dark:text-zinc-400">
-              {interpolate(t.backup.importModeBody, { count: pendingImportCards.length })}
-            </p>
-            <div className="mt-5 flex flex-col gap-2">
-              <button
-                type="button"
-                onClick={() => void handleCompleteImport('merge')}
-                className="min-h-12 w-full rounded-full bg-[#007aff] px-4 text-sm font-semibold text-white transition hover:bg-[#006be0] dark:bg-[#0a84ff]"
-              >
-                {t.backup.importMerge}
-              </button>
-              <button
-                type="button"
-                onClick={() => void handleCompleteImport('replace')}
-                className="min-h-12 w-full rounded-full bg-red-500/12 px-4 text-sm font-semibold text-[#ff3b30] transition hover:bg-red-500/20 dark:text-[#ff453a]"
-              >
-                {t.backup.importReplace}
-              </button>
-              <button
-                type="button"
-                onClick={() => setPendingImportCards(null)}
-                className="min-h-11 w-full rounded-full px-4 text-sm font-semibold text-zinc-500 transition hover:bg-black/5 dark:text-zinc-400 dark:hover:bg-white/10"
-              >
-                {t.detail.cancel}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <ImportModeDialog
+        count={pendingImportCards ? pendingImportCards.length : null}
+        onSelectMode={(mode) => void handleCompleteImport(mode)}
+        onCancel={() => setPendingImportCards(null)}
+      />
 
-      {/* Hidden JSON import input */}
       <input
         ref={importInputRef}
         type="file"
@@ -306,17 +269,7 @@ export function App() {
         className="hidden"
       />
 
-      {/* Toast notification */}
-      {toast && (
-        <div
-          role="status"
-          aria-live="polite"
-          className="ios-glass fixed top-4 left-1/2 z-50 -translate-x-1/2 rounded-full px-5 py-2.5 text-sm font-semibold text-black ring-1 ring-black/8 dark:text-white dark:ring-white/16"
-          style={{ top: 'max(1rem, env(safe-area-inset-top, 0px))' }}
-        >
-          {toast}
-        </div>
-      )}
+      <ToastBanner message={toast} />
     </div>
   );
 }
