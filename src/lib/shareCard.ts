@@ -98,3 +98,26 @@ export function decodeSharedCard(raw: string): SharedCardData | null {
     return null;
   }
 }
+
+export function buildShareCardUrl(
+  card: Pick<Card, 'name' | 'number' | 'format' | 'color' | 'notes' | 'tags'>,
+  baseHref?: string
+): string {
+  const encoded = encodeSharedCard(card);
+  const base =
+    baseHref ??
+    (typeof window !== 'undefined'
+      ? `${window.location.origin}${window.location.pathname}`
+      : 'https://karticky.app/');
+  const url = new URL(base);
+  url.searchParams.set('import', encoded);
+  return url.toString();
+}
+
+export function extractSharedCardFromSearch(search: string): SharedCardData | null {
+  if (!search) return null;
+  const params = new URLSearchParams(search.startsWith('?') ? search : `?${search}`);
+  const raw = params.get('import');
+  if (!raw) return null;
+  return decodeSharedCard(raw.trim());
+}
