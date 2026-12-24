@@ -142,6 +142,10 @@ export function parseBackupJson(rawText: string): BackupParseResult {
       tags: tags && tags.length > 0 ? tags : undefined,
       frontImage,
       backImage,
+      usageCount:
+        typeof rec.usageCount === 'number' && Number.isFinite(rec.usageCount) && rec.usageCount >= 0
+          ? Math.floor(rec.usageCount)
+          : undefined,
       createdAt:
         typeof rec.createdAt === 'number' && Number.isFinite(rec.createdAt) ? rec.createdAt : now,
       lastUsedAt:

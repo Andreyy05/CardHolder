@@ -21,6 +21,7 @@ export interface Card {
   tags?: string[];
   frontImage?: Blob;
   backImage?: Blob;
+  usageCount?: number;
   createdAt: number;
   lastUsedAt: number;
   favorite: boolean;
@@ -43,6 +44,10 @@ class KartickyDB extends Dexie {
     });
     this.version(2).stores({
       cards: 'id, name, lastUsedAt, createdAt, favorite, *tags',
+      meta: 'key',
+    });
+    this.version(3).stores({
+      cards: 'id, name, lastUsedAt, createdAt, favorite, usageCount, *tags',
       meta: 'key',
     });
   }
@@ -117,6 +122,7 @@ export async function addCard(input: NewCardInput): Promise<Card> {
     tags: normalizeTags(input.tags),
     frontImage: input.frontImage,
     backImage: input.backImage,
+    usageCount: 0,
     createdAt: now,
     lastUsedAt: now,
     favorite: Boolean(input.favorite),
@@ -148,7 +154,12 @@ export async function toggleFavorite(id: string): Promise<void> {
 }
 
 export async function markCardUsed(id: string): Promise<void> {
-  await db.cards.update(id, { lastUsedAt: Date.now() });
+  const card = await db.cards.get(id);
+  if (!card) return;
+  await db.cards.update(id, {
+    lastUsedAt: Date.now(),
+    usageCount: (card.usageCount ?? 0) + 1,
+  });
 }
 
 export async function getAllCards(): Promise<Card[]> {
