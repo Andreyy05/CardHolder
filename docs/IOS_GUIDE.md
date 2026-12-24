@@ -1,4 +1,4 @@
-# Instalace na iPhone a ochrana dat na iOS
+# Instalace na iPhone, iOS gesta a ochrana dat
 
 ## Přidání na plochu v Safari
 
@@ -6,7 +6,14 @@
 2. Klepněte na ikonu **Sdílet** (čtvereček se šipkou nahoru v dolní liště).
 3. Zvolte **Přidat na plochu** (*Add to Home Screen*) a potvrďte **Přidat**.
 
-Aplikace se poté spouští v celoobrazovkovém standalone režimu, respektuje výřez i spodní indikátor (`viewport-fit=cover` + safe-area) a funguje plně offline.
+Aplikace se poté spouští v celoobrazovkovém standalone režimu s OLED `#000000` tmavým vzhledem, plovoucím spodním ostrůvkem (*Floating Island*) těsně nad home indikátorem a funguje 100% offline.
+
+## Nativní iOS ovládání jednou rukou
+
+- **Stažení karty či formuláře dolů**: Detail karty i spodní sheet zavřete přirozeným potažením prstem shora dolů.
+- **Klepnutí na čárový kód**: Zvětší kód na celý bílý displej (u 1D kódů otočený o 90° na šířku).
+- **Podržení tlačítka `+`**: Dlouhý stisk středového `+` v dolním ostrůvku okamžitě otevře kameru skeneru.
+- **Podržení kartičky v seznamu**: Otevře iOS kontextové menu (*Oblíbené, Sdílet kartu, Upravit, Smazat*).
 
 ## Ochrana dat proti promazání v Safari (iOS)
 
