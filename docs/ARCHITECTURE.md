@@ -2,33 +2,35 @@
 
 ## Technický stack
 
-- **Frontend**: React 19, TypeScript 5, Vite 6, Tailwind CSS 4, Framer Motion, Lucide Icons
-- **PWA & Offline**: `vite-plugin-pwa` (Workbox precaching, auto-update, manifest, ikony včetně `apple-touch-icon` a maskable)
-- **Databáze**: IndexedDB přes Dexie.js (`KartickyDB` v2: `cards`, `meta`, indexované `*tags`, binární `Blob` fotky)
-- **Výkon**: `bwip-js/browser` a `@zxing/browser` jsou rozdělené do samostatných chunků a načítají se až na vyžádání (lazy-loading), takže první načtení zůstává pod 1 s.
+- **Frontend**: React 19, TypeScript 5.7, Vite 6, Tailwind CSS 4, Framer Motion, Lucide Icons
+- **PWA & Offline**: `vite-plugin-pwa` (Workbox precaching všech assetů, auto-update, manifest, `apple-touch-icon` a maskable ikony)
+- **Databáze**: IndexedDB přes Dexie.js (`KartickyDB` v3: `cards`, `meta`, indexované `*tags`, počítadlo `usageCount`, komprimované JPEG `Blob` fotky líc–rub)
+- **Výkon**: `bwip-js/browser`, `@zxing/browser` a `ScannerModal` jsou rozdělené do samostatných chunků a načítají se až na vyžádání (lazy-loading), takže první načtení zůstává pod 1 s a start neproblikává prázdným stavem.
 
 ## Adresářová struktura
 
 ```text
 CardHolder/
-├── public/
-│   ├── favicon.svg
-│   ├── apple-touch-icon.png
-│   ├── pwa-192x192.png
-│   ├── pwa-512x512.png
-│   └── pwa-maskable-512x512.png
+├── public/               # PWA ikony, favicon.svg, apple-touch-icon.png
 ├── docs/
-│   ├── BARCODES.md
-│   ├── DEPLOYMENT.md
-│   ├── IOS_GUIDE.md
-│   └── ARCHITECTURE.md
+│   ├── ARCHITECTURE.md   # Architektura a modulární rozdělení
+│   ├── BARCODES.md       # Formáty kódů, BarcodeDetector + ZXing a sdílení
+│   ├── DEPLOYMENT.md     # Nasazení s HTTPS (Vercel, Netlify, GitHub Pages)
+│   ├── FEATURES.md       # Přehled pokladních funkcí a iOS gest
+│   ├── IOS_GUIDE.md      # Safari PWA instalace, gesta a ochrana dat
+│   └── TESTING.md        # Vitest sady a kontrolní seznam pro iPhone
 ├── src/
-│   ├── components/   # BarcodeCanvas, CardTile, CardFormModal, ScannerModal, ShareCardModal, ConfirmDialog, BottomNav, bannery
-│   ├── db/           # Dexie IndexedDB schéma (v2), CRUD, storage.persist()
-│   ├── hooks/        # useWakeLock, useTheme, useInstallPrompt
-│   ├── i18n/         # České (cs) a anglické (en) překlady
-│   ├── lib/          # barcode.ts, backup.ts, shareCard.ts, stores.ts, image.ts, colors.ts + Vitest testy
-│   └── pages/        # HomePage, CardDetailPage, SettingsPage
+│   ├── components/       # Modulární UI komponenty (Floating Island, WalletPassHeader,
+│   │                     #   FullscreenBarcodeModal, PhotoLightboxModal, CardContextMenu,
+│   │                     #   SearchToolbar, TagFilterBar, pickery formuláře i nastavení)
+│   ├── db/               # Dexie IndexedDB schéma (v1 -> v3), CRUD, storage.persist()
+│   ├── hooks/            # useWakeLock, useTheme, useInstallPrompt, useLongPress,
+│   │                     #   useObjectUrl, useViewMode (+ unit testy)
+│   ├── i18n/             # České (cs) a anglické (en) překlady + test parity klíčů
+│   ├── lib/              # barcode, backup, shareCard, stores, image, colors, haptics (+ testy)
+│   ├── pages/            # HomePage, CardDetailPage, SettingsPage
+│   └── types/            # Sdílené UI typy (SortMode, ViewMode, DetailViewTab)
+├── CHANGELOG.md
 ├── index.html
 ├── vite.config.ts
 └── package.json
