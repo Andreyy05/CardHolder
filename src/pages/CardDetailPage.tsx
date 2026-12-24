@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { AnimatePresence, motion, useDragControls } from 'framer-motion';
+import { motion, useDragControls } from 'framer-motion';
 import {
   Check,
   ChevronLeft,
@@ -8,27 +8,23 @@ import {
   Pencil,
   QrCode,
   Star,
-  Sun,
   Trash2,
-  X,
   ZoomIn,
-  ZoomOut,
 } from 'lucide-react';
 import type { Card } from '../db';
-import {
-  BARCODE_FORMATS,
-  formatCardNumberDisplay,
-  isSquareBarcode,
-} from '../lib/barcode';
-import { getCardInitials, getContrastingTextColor } from '../lib/colors';
-import { triggerHaptic } from '../lib/haptics';
+import { useObjectUrl } from '../hooks/useObjectUrl';
 import { useWakeLock } from '../hooks/useWakeLock';
+import { formatCardNumberDisplay } from '../lib/barcode';
+import { triggerHaptic } from '../lib/haptics';
 import { interpolate, useI18n } from '../i18n';
+import type { DetailViewTab } from '../types/card';
 import { BarcodeCanvas } from '../components/BarcodeCanvas';
+import { BrightnessTipCard } from '../components/BrightnessTipCard';
 import { ConfirmDialog } from '../components/ConfirmDialog';
+import { FullscreenBarcodeModal } from '../components/FullscreenBarcodeModal';
+import { PhotoLightboxModal } from '../components/PhotoLightboxModal';
 import { ShareCardModal } from '../components/ShareCardModal';
-
-type DetailViewTab = 'code' | 'front' | 'back';
+import { WalletPassHeader } from '../components/WalletPassHeader';
 
 interface CardDetailPageProps {
   card: Card;
@@ -55,9 +51,10 @@ export function CardDetailPage({
   const [shareOpen, setShareOpen] = useState(false);
   const [fullscreenCode, setFullscreenCode] = useState(false);
   const [zoomPhotoUrl, setZoomPhotoUrl] = useState<string | null>(null);
-  const [zoomScale, setZoomScale] = useState<1 | 2>(1);
-  const [frontUrl, setFrontUrl] = useState<string | null>(null);
-  const [backUrl, setBackUrl] = useState<string | null>(null);
+
+  const frontUrl = useObjectUrl(card.frontImage);
+  const backUrl = useObjectUrl(card.backImage);
+
   const [activeView, setActiveView] = useState<DetailViewTab>(() => {
     if (card.format === 'none' && card.frontImage) return 'front';
     if (card.format === 'none' && card.backImage) return 'back';
@@ -71,26 +68,6 @@ export function CardDetailPage({
   }, [card.id, onMarkUsed]);
 
   useEffect(() => {
-    if (!card.frontImage) {
-      setFrontUrl(null);
-      return;
-    }
-    const url = URL.createObjectURL(card.frontImage);
-    setFrontUrl(url);
-    return () => URL.revokeObjectURL(url);
-  }, [card.frontImage]);
-
-  useEffect(() => {
-    if (!card.backImage) {
-      setBackUrl(null);
-      return;
-    }
-    const url = URL.createObjectURL(card.backImage);
-    setBackUrl(url);
-    return () => URL.revokeObjectURL(url);
-  }, [card.backImage]);
-
-  useEffect(() => {
     if (activeView === 'front' && !card.frontImage) setActiveView('code');
     if (activeView === 'back' && !card.backImage) setActiveView('code');
   }, [activeView, card.frontImage, card.backImage]);
@@ -102,7 +79,6 @@ export function CardDetailPage({
           setFullscreenCode(false);
         } else if (zoomPhotoUrl) {
           setZoomPhotoUrl(null);
-          setZoomScale(1);
         } else if (!confirmDeleteOpen && !shareOpen) {
           onBack();
         }
@@ -111,12 +87,6 @@ export function CardDetailPage({
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [onBack, confirmDeleteOpen, shareOpen, fullscreenCode, zoomPhotoUrl]);
-
-  const textColor = getContrastingTextColor(card.color);
-  const isLightText = textColor === '#ffffff';
-  const formatLabel =
-    BARCODE_FORMATS.find((f) => f.id === card.format)?.label ?? card.format.toUpperCase();
-  const is2D = isSquareBarcode(card.format);
 
   const hasAnyPhoto = Boolean(frontUrl || backUrl);
   const availableTabs: { id: DetailViewTab; label: string }[] = [];
@@ -147,11 +117,6 @@ export function CardDetailPage({
     }
   };
 
-  const openPhotoZoom = (url: string) => {
-    setZoomScale(1);
-    setZoomPhotoUrl(url);
-  };
-
   return (
     <>
       <motion.div
@@ -171,7 +136,6 @@ export function CardDetailPage({
         transition={{ type: 'spring', damping: 32, stiffness: 360 }}
         className="fixed inset-0 z-30 flex flex-col overflow-y-auto bg-[#f2f2f7] dark:bg-black"
       >
-        {/* Top swipe grabber + actions bar */}
         <header
           onPointerDown={(e) => dragControls.start(e)}
           style={{ touchAction: 'none' }}
@@ -244,61 +208,13 @@ export function CardDetailPage({
           </div>
         </header>
 
-        {/* Main Wallet Pass */}
         <main className="pb-safe mx-auto flex w-full max-w-lg flex-1 flex-col justify-center px-4 py-3">
           <article className="overflow-hidden rounded-[28px] bg-white shadow-xl ring-1 ring-black/8 dark:bg-[#1c1c1e] dark:ring-white/10">
-            {/* Colored pass header (also supports swipe-down to dismiss) */}
-            <div
+            <WalletPassHeader
+              card={card}
               onPointerDown={(e) => dragControls.start(e)}
-              style={{
-                touchAction: 'none',
-                backgroundColor: card.color,
-                color: textColor,
-                backgroundImage: isLightText
-                  ? 'linear-gradient(145deg, rgba(255,255,255,0.14) 0%, rgba(0,0,0,0.15) 100%)'
-                  : 'linear-gradient(145deg, rgba(255,255,255,0.25) 0%, rgba(0,0,0,0.06) 100%)',
-              }}
-              className="cursor-grab px-5 py-5 active:cursor-grabbing"
-            >
-              <div className="flex items-center gap-3.5">
-                <div
-                  className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl text-base font-bold ${
-                    isLightText ? 'bg-white/20 text-white' : 'bg-black/10 text-zinc-900'
-                  }`}
-                >
-                  {getCardInitials(card.name)}
-                </div>
-                <div className="min-w-0 flex-1">
-                  <h1 className="truncate text-xl font-bold tracking-tight">{card.name}</h1>
-                  <p
-                    className={`text-xs font-semibold uppercase tracking-wider ${
-                      isLightText ? 'text-white/75' : 'text-zinc-900/65'
-                    }`}
-                  >
-                    {formatLabel}
-                  </p>
-                </div>
-              </div>
+            />
 
-              {card.tags && card.tags.length > 0 && (
-                <div className="mt-3 flex flex-wrap gap-1.5">
-                  {card.tags.map((tag) => (
-                    <span
-                      key={tag}
-                      className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
-                        isLightText
-                          ? 'bg-white/18 text-white'
-                          : 'bg-black/10 text-zinc-900'
-                      }`}
-                    >
-                      {tag}
-                    </span>
-                  ))}
-                </div>
-              )}
-            </div>
-
-            {/* View tabs if photos exist */}
             {hasAnyPhoto && availableTabs.length > 1 && (
               <div className="border-b border-zinc-100 bg-zinc-50 px-5 py-2.5 dark:border-white/[0.08] dark:bg-[#1c1c1e]">
                 <div
@@ -329,12 +245,11 @@ export function CardDetailPage({
               </div>
             )}
 
-            {/* Pass content area */}
             <div className="bg-white px-5 pt-6 pb-6 text-zinc-950">
               {activeView === 'front' && frontUrl ? (
                 <button
                   type="button"
-                  onClick={() => openPhotoZoom(frontUrl)}
+                  onClick={() => setZoomPhotoUrl(frontUrl)}
                   aria-label={`${card.name} – ${t.detail.tabFront}`}
                   className="group relative block w-full overflow-hidden rounded-2xl ring-1 ring-zinc-200"
                 >
@@ -350,7 +265,7 @@ export function CardDetailPage({
               ) : activeView === 'back' && backUrl ? (
                 <button
                   type="button"
-                  onClick={() => openPhotoZoom(backUrl)}
+                  onClick={() => setZoomPhotoUrl(backUrl)}
                   aria-label={`${card.name} – ${t.detail.tabBack}`}
                   className="group relative block w-full overflow-hidden rounded-2xl ring-1 ring-zinc-200"
                 >
@@ -430,18 +345,7 @@ export function CardDetailPage({
             )}
           </article>
 
-          {/* Brightness tip & Wake Lock status */}
-          <div className="mt-4 flex items-center gap-3 rounded-2xl bg-white px-4 py-3 text-zinc-900 shadow-xs ring-1 ring-black/[0.05] dark:bg-[#1c1c1e] dark:text-zinc-100 dark:ring-white/[0.08]">
-            <Sun className="h-5 w-5 shrink-0 text-amber-500" />
-            <div className="min-w-0 flex-1 text-xs leading-snug">
-              <p className="font-semibold">{t.detail.brightnessTip}</p>
-              {wakeLocked && (
-                <p className="mt-0.5 text-zinc-500 dark:text-zinc-400">
-                  {t.detail.wakeLockActive}
-                </p>
-              )}
-            </div>
-          </div>
+          <BrightnessTipCard wakeLocked={wakeLocked} />
         </main>
 
         <ShareCardModal card={shareOpen ? card : null} onClose={() => setShareOpen(false)} />
@@ -462,111 +366,17 @@ export function CardDetailPage({
         />
       </motion.div>
 
-      {/* Fullscreen Checkout Barcode Overlay (rotated 90° for 1D codes) */}
-      <AnimatePresence>
-        {fullscreenCode && card.format !== 'none' && (
-          <motion.div
-            role="dialog"
-            aria-modal="true"
-            aria-label={card.name}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={() => setFullscreenCode(false)}
-            className="fixed inset-0 z-50 flex cursor-pointer flex-col items-center justify-between bg-white p-6 text-black"
-          >
-            <div className="pt-safe flex w-full items-center justify-between">
-              <span className="text-sm font-semibold text-zinc-600">{card.name}</span>
-              <span className="rounded-full bg-zinc-100 px-3 py-1 text-xs font-semibold text-zinc-600">
-                {t.detail.fullscreenTapClose}
-              </span>
-            </div>
+      <FullscreenBarcodeModal
+        open={fullscreenCode}
+        card={card}
+        onClose={() => setFullscreenCode(false)}
+      />
 
-            <div className="flex flex-1 items-center justify-center overflow-hidden">
-              <div
-                className={
-                  is2D
-                    ? 'w-[min(82vw,340px)]'
-                    : 'w-[min(76dvh,560px)] rotate-90 transform'
-                }
-              >
-                <BarcodeCanvas
-                  value={card.number}
-                  format={card.format}
-                  errorLabel={t.detail.renderError}
-                />
-                <p className="tabular-nums mt-3 text-center font-mono text-lg font-bold tracking-widest text-black">
-                  {formatCardNumberDisplay(card.number, card.format)}
-                </p>
-              </div>
-            </div>
-
-            <div className="pb-safe h-6" />
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      {/* Fullscreen Photo Lightbox with 1×/2× Zoom */}
-      <AnimatePresence>
-        {zoomPhotoUrl && (
-          <motion.div
-            role="dialog"
-            aria-modal="true"
-            aria-label={card.name}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 flex flex-col bg-black text-white"
-          >
-            <div className="pt-safe flex items-center justify-between px-4 pb-3">
-              <button
-                type="button"
-                onClick={() => setZoomScale((s) => (s === 1 ? 2 : 1))}
-                className="inline-flex h-10 items-center gap-1.5 rounded-full bg-white/15 px-4 text-xs font-semibold text-white backdrop-blur-md transition hover:bg-white/25"
-              >
-                {zoomScale === 1 ? (
-                  <>
-                    <ZoomIn className="h-4 w-4" />
-                    {t.detail.photoZoomIn}
-                  </>
-                ) : (
-                  <>
-                    <ZoomOut className="h-4 w-4" />
-                    {t.detail.photoZoomOut}
-                  </>
-                )}
-              </button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  setZoomPhotoUrl(null);
-                  setZoomScale(1);
-                }}
-                aria-label={t.detail.back}
-                className="flex h-10 w-10 items-center justify-center rounded-full bg-white/15 text-white backdrop-blur-md transition hover:bg-white/25"
-              >
-                <X className="h-5 w-5" />
-              </button>
-            </div>
-
-            <div
-              onDoubleClick={() => setZoomScale((s) => (s === 1 ? 2 : 1))}
-              className="pb-safe flex flex-1 items-center justify-center overflow-auto p-4"
-            >
-              <img
-                src={zoomPhotoUrl}
-                alt={card.name}
-                style={{
-                  transform: `scale(${zoomScale})`,
-                  transformOrigin: 'center center',
-                }}
-                className="max-h-full max-w-full rounded-xl object-contain transition-transform duration-200"
-              />
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <PhotoLightboxModal
+        photoUrl={zoomPhotoUrl}
+        alt={card.name}
+        onClose={() => setZoomPhotoUrl(null)}
+      />
     </>
   );
 }
