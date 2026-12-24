@@ -3,6 +3,7 @@ import {
   computeGS1CheckDigit,
   detectBarcodeFormat,
   formatCardNumberDisplay,
+  mapDetectorFormat,
   mapZxingFormat,
   validateBarcodeValue,
 } from './barcode';
@@ -117,11 +118,15 @@ describe('formatCardNumberDisplay & mapZxingFormat', () => {
     expect(formatCardNumberDisplay('036000291452', 'upca')).toBe('0 36000 29145 2');
   });
 
-  it('maps ZXing numeric format codes accurately', () => {
+  it('maps ZXing and BarcodeDetector format codes accurately', () => {
     expect(mapZxingFormat(7)).toBe('ean13');
     expect(mapZxingFormat(11)).toBe('qrcode');
     expect(mapZxingFormat(14)).toBe('upca');
     expect(mapZxingFormat(999)).toBe('code128');
+
+    expect(mapDetectorFormat('ean_13')).toBe('ean13');
+    expect(mapDetectorFormat('qr_code')).toBe('qrcode');
+    expect(mapDetectorFormat('data_matrix')).toBe('datamatrix');
   });
 
   it('auto-detects the right barcode format from user input', () => {

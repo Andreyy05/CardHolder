@@ -15,6 +15,7 @@ const SAMPLE_CARDS: Card[] = [
     format: 'ean13',
     color: '#1d4ed8',
     notes: 'Rodinný účet',
+    usageCount: 12,
     createdAt: 1700000000000,
     lastUsedAt: 1700001000000,
     favorite: true,

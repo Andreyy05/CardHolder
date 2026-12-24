@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { SHARE_CARD_PREFIX, decodeSharedCard, encodeSharedCard } from './shareCard';
-import { CZECH_STORE_TEMPLATES } from './stores';
+import {
+  SHARE_CARD_PREFIX,
+  buildShareCardUrl,
+  decodeSharedCard,
+  encodeSharedCard,
+  extractSharedCardFromSearch,
+} from './shareCard';
+import { CZECH_STORE_TEMPLATES, findMatchingStoreTemplate } from './stores';
 
 describe('single-card QR sharing', () => {
   it('encodes and decodes a card with Czech diacritics, tags, and notes', () => {
@@ -42,5 +48,36 @@ describe('single-card QR sharing', () => {
       expect(tpl.color).toMatch(/^#[0-9a-fA-F]{6}$/);
       expect(tpl.defaultTag.length).toBeGreaterThan(0);
     }
+  });
+
+  it('builds and parses shareable deep-link URLs (?import=KARTICKY1:...)', () => {
+    const url = buildShareCardUrl(
+      {
+        name: 'Tesco Clubcard',
+        number: '4006381333931',
+        format: 'ean13',
+        color: '#1d4ed8',
+        tags: ['Potraviny'],
+      },
+      'https://karticky.vercel.app/'
+    );
+
+    const parsedUrl = new URL(url);
+    const extracted = extractSharedCardFromSearch(parsedUrl.search);
+    expect(extracted).toEqual({
+      name: 'Tesco Clubcard',
+      number: '4006381333931',
+      format: 'ean13',
+      color: '#1d4ed8',
+      tags: ['Potraviny'],
+    });
+    expect(extractSharedCardFromSearch('')).toBeNull();
+  });
+
+  it('matches Czech store templates case- and diacritics-insensitively while typing', () => {
+    expect(findMatchingStoreTemplate('drmax')?.id).toBe('drmax');
+    expect(findMatchingStoreTemplate('Bata')?.id).toBe('bata');
+    expect(findMatchingStoreTemplate('lidl')?.id).toBe('lidl');
+    expect(findMatchingStoreTemplate('a')).toBeUndefined();
   });
 });
