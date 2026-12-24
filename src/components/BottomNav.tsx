@@ -1,6 +1,6 @@
-import { useRef } from 'react';
 import { motion } from 'framer-motion';
 import { CreditCard, Plus, Settings } from 'lucide-react';
+import { useLongPress } from '../hooks/useLongPress';
 import { triggerHaptic } from '../lib/haptics';
 import { useI18n } from '../i18n';
 
@@ -20,15 +20,14 @@ export function BottomNav({
   onQuickScanCard,
 }: BottomNavProps) {
   const { t } = useI18n();
-  const holdTimerRef = useRef<number | null>(null);
-  const didLongPressRef = useRef(false);
 
-  const clearHoldTimer = () => {
-    if (holdTimerRef.current !== null) {
-      window.clearTimeout(holdTimerRef.current);
-      holdTimerRef.current = null;
-    }
-  };
+  const longPress = useLongPress({
+    delayMs: 420,
+    onLongPress: () => {
+      triggerHaptic([14, 24, 14]);
+      onQuickScanCard();
+    },
+  });
 
   const renderTab = (id: ActiveTab, label: string, Icon: typeof CreditCard) => {
     const active = activeTab === id;
@@ -63,13 +62,11 @@ export function BottomNav({
 
   return (
     <>
-      {/* Subtle bottom fade so cards scrolling under the floating island dissolve softly */}
       <div
         aria-hidden="true"
         className="pointer-events-none fixed inset-x-0 bottom-0 z-10 h-18 bg-gradient-to-t from-[#f2f2f7] via-[#f2f2f7]/60 to-transparent dark:from-black dark:via-black/65"
       />
 
-      {/* Unified Floating Island */}
       <div
         className="pointer-events-none fixed inset-x-0 z-20 flex justify-center px-4"
         style={{ bottom: 'max(0.6rem, calc(env(safe-area-inset-bottom, 0px) - 10px))' }}
@@ -84,23 +81,13 @@ export function BottomNav({
             type="button"
             whileTap={{ scale: 0.9 }}
             onContextMenu={(e) => e.preventDefault()}
-            onPointerDown={() => {
-              didLongPressRef.current = false;
-              clearHoldTimer();
-              holdTimerRef.current = window.setTimeout(() => {
-                didLongPressRef.current = true;
-                triggerHaptic([14, 24, 14]);
-                onQuickScanCard();
-              }, 420);
-            }}
-            onPointerUp={clearHoldTimer}
-            onPointerCancel={clearHoldTimer}
-            onPointerLeave={clearHoldTimer}
+            onPointerDown={longPress.onPointerDown}
+            onPointerMove={longPress.onPointerMove}
+            onPointerUp={longPress.onPointerUp}
+            onPointerCancel={longPress.onPointerCancel}
+            onPointerLeave={longPress.onPointerLeave}
             onClick={() => {
-              if (didLongPressRef.current) {
-                didLongPressRef.current = false;
-                return;
-              }
+              if (longPress.consumeLongPress()) return;
               triggerHaptic(10);
               onAddCard();
             }}
