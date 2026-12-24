@@ -66,6 +66,7 @@ export const en: Translations = {
     decodingImage: 'Looking for a code in the image…',
     imageDecodeError: 'No barcode or QR code was found in that image.',
     scanSuccess: 'Code scanned ({format})',
+    storeDetected: 'Code scanned ({format}) · detected store {name}',
     sharedCardLoaded: 'Loaded shared card “{name}”',
     templatesLabel: 'Quick store templates',
     templatesSearch: 'Filter stores…',

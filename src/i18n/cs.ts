@@ -64,6 +64,7 @@ export const cs = {
     decodingImage: 'Hledám kód na obrázku…',
     imageDecodeError: 'Na obrázku se nepodařilo najít žádný čárový ani QR kód.',
     scanSuccess: 'Kód byl načten ({format})',
+    storeDetected: 'Kód načten ({format}) · rozpoznán obchod {name}',
     sharedCardLoaded: 'Načtena sdílená kartička „{name}“',
     templatesLabel: 'Rychlý výběr obchodu',
     templatesSearch: 'Hledat obchod…',
