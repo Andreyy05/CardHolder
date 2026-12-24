@@ -8,7 +8,7 @@ import {
   Sparkles,
   X,
 } from 'lucide-react';
-import type { BarcodeFormat, Card, NewCardInput } from '../db';
+import { getAllCards, type BarcodeFormat, type Card, type NewCardInput } from '../db';
 import {
   BARCODE_FORMATS,
   detectBarcodeFormat,
@@ -18,6 +18,7 @@ import {
 import { CARD_COLORS } from '../lib/colors';
 import { triggerHaptic } from '../lib/haptics';
 import { decodeSharedCard, type SharedCardData } from '../lib/shareCard';
+import { detectStore } from '../lib/storeDetection';
 import {
   findMatchingStoreTemplate,
   type StoreTemplate,
@@ -172,6 +173,39 @@ export function CardFormModal({
       kind: 'ok',
       text: interpolate(t.form.scanSuccess, { format: fmtLabel }),
     });
+
+    // Automatické rozpoznání obchodu – jen u nové karty a pokud uživatel ještě nezadal název.
+    if (initialCard || name.trim()) return;
+    void (async () => {
+      let savedCards: Card[] = [];
+      try {
+        savedCards = await getAllCards();
+      } catch {
+        // Bez přístupu k DB stále funguje rozpoznání podle textu v kódu.
+      }
+      const detection = detectStore(detectedValue, savedCards);
+      if (!detection) return;
+
+      let detectedName: string;
+      if (detection.source === 'template') {
+        const tpl = detection.template;
+        detectedName = tpl.name;
+        setName(tpl.name);
+        setColor(tpl.color);
+        setTags((prev) => (prev.includes(tpl.defaultTag) ? prev : [...prev, tpl.defaultTag]));
+      } else {
+        detectedName = detection.name;
+        setName(detection.name);
+        setColor(detection.color);
+        if (detection.tags?.length) setTags(detection.tags);
+      }
+      setColorManuallyChosen(true);
+      triggerHaptic(10);
+      setScanNotice({
+        kind: 'ok',
+        text: interpolate(t.form.storeDetected, { format: fmtLabel, name: detectedName }),
+      });
+    })();
   };
 
   const applyTemplate = (tpl: StoreTemplate) => {
