@@ -11,6 +11,13 @@ export type BarcodeFormat =
   | 'datamatrix'
   | 'none';
 
+export interface CardLocation {
+  lat: number;
+  lng: number;
+  /** Kdy byla karta naposledy použita na tomto místě (ms). */
+  savedAt: number;
+}
+
 export interface Card {
   id: string;
   name: string;
@@ -22,6 +29,8 @@ export interface Card {
   frontImage?: Blob;
   backImage?: Blob;
   usageCount?: number;
+  /** Zapamatované prodejny, kde byla karta otevřena (jen v zařízení). */
+  locations?: CardLocation[];
   createdAt: number;
   lastUsedAt: number;
   favorite: boolean;
@@ -164,6 +173,27 @@ export async function markCardUsed(id: string): Promise<void> {
 
 export async function getAllCards(): Promise<Card[]> {
   return db.cards.toArray();
+}
+
+/** Uloží polohu prodejny ke kartě (sloučí s už zapamatovanými místy). */
+export async function rememberCardLocation(
+  id: string,
+  merge: (existing: CardLocation[] | undefined) => CardLocation[]
+): Promise<void> {
+  await db.transaction('rw', db.cards, async () => {
+    const card = await db.cards.get(id);
+    if (!card) return;
+    await db.cards.update(id, { locations: merge(card.locations) });
+  });
+}
+
+/** Smaže všechna zapamatovaná místa u všech karet. */
+export async function clearAllCardLocations(): Promise<void> {
+  await db.transaction('rw', db.cards, async () => {
+    await db.cards.toCollection().modify((card) => {
+      delete card.locations;
+    });
+  });
 }
 
 export async function importCardsToDb(
