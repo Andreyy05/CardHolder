@@ -1,5 +1,6 @@
-import { createCardId, setMetaValue, type BarcodeFormat, type Card } from '../db';
+import { createCardId, setMetaValue, type BarcodeFormat, type Card, type CardLocation } from '../db';
 import { VALID_FORMAT_SET } from './barcode';
+import { MAX_LOCATIONS_PER_CARD, isValidGeoPoint } from './geo';
 import { blobToDataUrl, dataUrlToBlob } from './image';
 
 export const BACKUP_VERSION = 2;
@@ -132,6 +133,20 @@ export function parseBackupJson(rawText: string): BackupParseResult {
     const backImage =
       typeof rec.backImageDataUrl === 'string' ? dataUrlToBlob(rec.backImageDataUrl) : undefined;
 
+    const locations: CardLocation[] | undefined = Array.isArray(rec.locations)
+      ? rec.locations
+          .filter(isValidGeoPoint)
+          .map((loc) => {
+            const savedAt = (loc as unknown as Record<string, unknown>).savedAt;
+            return {
+              lat: loc.lat,
+              lng: loc.lng,
+              savedAt: typeof savedAt === 'number' && Number.isFinite(savedAt) ? savedAt : now,
+            };
+          })
+          .slice(0, MAX_LOCATIONS_PER_CARD)
+      : undefined;
+
     validCards.push({
       id: typeof rec.id === 'string' && rec.id.trim() ? rec.id.trim() : createCardId(),
       name,
@@ -146,6 +161,7 @@ export function parseBackupJson(rawText: string): BackupParseResult {
         typeof rec.usageCount === 'number' && Number.isFinite(rec.usageCount) && rec.usageCount >= 0
           ? Math.floor(rec.usageCount)
           : undefined,
+      locations: locations && locations.length > 0 ? locations : undefined,
       createdAt:
         typeof rec.createdAt === 'number' && Number.isFinite(rec.createdAt) ? rec.createdAt : now,
       lastUsedAt:
