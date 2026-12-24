@@ -2,14 +2,10 @@ import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion, useDragControls } from 'framer-motion';
 import {
   Camera,
-  Check,
   ChevronDown,
-  ImagePlus,
   ImageUp,
-  Plus,
   SlidersHorizontal,
   Sparkles,
-  Trash2,
   X,
 } from 'lucide-react';
 import type { BarcodeFormat, Card, NewCardInput } from '../db';
@@ -21,17 +17,17 @@ import {
 } from '../lib/barcode';
 import { CARD_COLORS } from '../lib/colors';
 import { triggerHaptic } from '../lib/haptics';
-import { compressCardImage } from '../lib/image';
 import { decodeSharedCard, type SharedCardData } from '../lib/shareCard';
 import {
-  CZECH_STORE_TEMPLATES,
-  PRESET_TAGS_CS,
-  PRESET_TAGS_EN,
   findMatchingStoreTemplate,
   type StoreTemplate,
 } from '../lib/stores';
 import { interpolate, useI18n } from '../i18n';
 import { BarcodeCanvas } from './BarcodeCanvas';
+import { CardPhotosPicker } from './CardPhotosPicker';
+import { CardTagsPicker } from './CardTagsPicker';
+import { ColorSwatchPicker } from './ColorSwatchPicker';
+import { StoreTemplatesPicker } from './StoreTemplatesPicker';
 
 const ScannerModal = lazy(() =>
   import('./ScannerModal').then((m) => ({ default: m.ScannerModal }))
@@ -54,7 +50,7 @@ export function CardFormModal({
   onSave,
   onClose,
 }: CardFormModalProps) {
-  const { lang, t } = useI18n();
+  const { t } = useI18n();
   const dragControls = useDragControls();
 
   const [name, setName] = useState('');
@@ -65,13 +61,9 @@ export function CardFormModal({
   const [colorManuallyChosen, setColorManuallyChosen] = useState(false);
   const [notes, setNotes] = useState('');
   const [tags, setTags] = useState<string[]>([]);
-  const [customTag, setCustomTag] = useState('');
   const [templateQuery, setTemplateQuery] = useState('');
   const [frontImage, setFrontImage] = useState<Blob | undefined>(undefined);
   const [backImage, setBackImage] = useState<Blob | undefined>(undefined);
-  const [frontPreviewUrl, setFrontPreviewUrl] = useState<string | null>(null);
-  const [backPreviewUrl, setBackPreviewUrl] = useState<string | null>(null);
-  const [compressingSide, setCompressingSide] = useState<'front' | 'back' | null>(null);
   const [moreOpen, setMoreOpen] = useState(false);
 
   const [submitted, setSubmitted] = useState(false);
@@ -81,8 +73,6 @@ export function CardFormModal({
   const [decodingImage, setDecodingImage] = useState(false);
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
-  const frontPhotoInputRef = useRef<HTMLInputElement | null>(null);
-  const backPhotoInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
     if (!open) return;
@@ -118,34 +108,12 @@ export function CardFormModal({
       setScanNotice(null);
     }
 
-    setCustomTag('');
     setTemplateQuery('');
     setSubmitted(false);
     setSaving(false);
     setScannerOpen(Boolean(autoStartScanner && !initialCard && !prefillData));
   }, [open, initialCard, prefillData, autoStartScanner, t.form.sharedCardLoaded]);
 
-  useEffect(() => {
-    if (!frontImage) {
-      setFrontPreviewUrl(null);
-      return;
-    }
-    const url = URL.createObjectURL(frontImage);
-    setFrontPreviewUrl(url);
-    return () => URL.revokeObjectURL(url);
-  }, [frontImage]);
-
-  useEffect(() => {
-    if (!backImage) {
-      setBackPreviewUrl(null);
-      return;
-    }
-    const url = URL.createObjectURL(backImage);
-    setBackPreviewUrl(url);
-    return () => URL.revokeObjectURL(url);
-  }, [backImage]);
-
-  // Smart template suggestion while typing store name
   const suggestedTemplate = useMemo(() => {
     if (initialCard) return undefined;
     const match = findMatchingStoreTemplate(name);
@@ -174,7 +142,6 @@ export function CardFormModal({
   const showEmptyNumberError = submitted && needsNumberOrPhoto;
   const showNameError = submitted && !name.trim();
 
-  const presetTags = lang === 'en' ? PRESET_TAGS_EN : PRESET_TAGS_CS;
   const effectiveFormatLabel =
     BARCODE_FORMATS.find((f) => f.id === effectiveFormat)?.label ?? effectiveFormat;
 
@@ -239,30 +206,9 @@ export function CardFormModal({
     );
   };
 
-  const handleAddCustomTag = () => {
-    const clean = customTag.trim();
-    if (!clean) return;
-    if (!tags.includes(clean)) {
-      setTags((prev) => [...prev, clean]);
-    }
-    setCustomTag('');
-  };
-
-  const handleCardPhotoChange = async (
-    side: 'front' | 'back',
-    e: React.ChangeEvent<HTMLInputElement>
-  ) => {
-    const file = e.target.files?.[0];
-    e.target.value = '';
-    if (!file) return;
-
-    setCompressingSide(side);
-    try {
-      const compressed = await compressCardImage(file);
-      if (side === 'front') setFrontImage(compressed);
-      else setBackImage(compressed);
-    } finally {
-      setCompressingSide(null);
+  const addTag = (tag: string) => {
+    if (!tags.includes(tag)) {
+      setTags((prev) => [...prev, tag]);
     }
   };
 
@@ -313,8 +259,6 @@ export function CardFormModal({
     }
   };
 
-  const extraTags = tags.filter((tag) => !(presetTags as readonly string[]).includes(tag));
-
   return (
     <>
       <AnimatePresence>
@@ -349,7 +293,6 @@ export function CardFormModal({
               transition={{ type: 'spring', damping: 32, stiffness: 360 }}
               className="relative z-10 flex max-h-[92dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-[30px] bg-[#f2f2f7] shadow-2xl dark:bg-[#1c1c1e] sm:rounded-[30px]"
             >
-              {/* iOS sheet grabber + Header (swipe-down target) */}
               <div
                 onPointerDown={(e) => dragControls.start(e)}
                 style={{ touchAction: 'none' }}
@@ -375,13 +318,11 @@ export function CardFormModal({
                 </div>
               </div>
 
-              {/* Body */}
               <form
                 onSubmit={handleSubmit}
                 noValidate
                 className="pb-safe flex-1 space-y-4 overflow-y-auto px-5 py-5"
               >
-                {/* 1. Scan & Image upload actions */}
                 <div className="grid grid-cols-2 gap-2.5">
                   <button
                     type="button"
@@ -425,57 +366,16 @@ export function CardFormModal({
                   </div>
                 )}
 
-                {/* 2. Czech store quick templates (shown on new card) */}
                 {!initialCard && (
-                  <div>
-                    <div className="mb-2 flex items-center justify-between gap-2">
-                      <span className="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
-                        {t.form.templatesLabel}
-                      </span>
-                      <input
-                        type="search"
-                        value={templateQuery}
-                        onChange={(e) => setTemplateQuery(e.target.value)}
-                        placeholder={t.form.templatesSearch}
-                        aria-label={t.form.templatesSearch}
-                        className="h-8 w-36 rounded-full border border-zinc-200 bg-white px-3 text-xs text-zinc-900 outline-none focus:border-[#007aff] dark:border-zinc-700 dark:bg-[#2c2c2e] dark:text-zinc-100"
-                      />
-                    </div>
-                    <div className="flex gap-2 overflow-x-auto pb-1">
-                      {CZECH_STORE_TEMPLATES.filter((tpl) => {
-                        const q = templateQuery.trim().toLowerCase();
-                        if (!q) return true;
-                        return (
-                          tpl.name.toLowerCase().includes(q) ||
-                          tpl.defaultTag.toLowerCase().includes(q)
-                        );
-                      }).map((tpl) => {
-                        const selected = name === tpl.name && color === tpl.color;
-                        return (
-                          <button
-                            key={tpl.id}
-                            type="button"
-                            onClick={() => applyTemplate(tpl)}
-                            className={`inline-flex min-h-10 shrink-0 items-center gap-2 rounded-full border px-3.5 text-xs font-semibold transition ${
-                              selected
-                                ? 'border-[#007aff] bg-[#007aff]/10 text-[#007aff] dark:border-[#0a84ff] dark:bg-[#0a84ff]/20 dark:text-[#0a84ff]'
-                                : 'border-zinc-200 bg-white text-zinc-800 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-[#2c2c2e] dark:text-zinc-200 dark:hover:bg-zinc-700'
-                            }`}
-                          >
-                            <span
-                              className="h-3 w-3 shrink-0 rounded-full"
-                              style={{ backgroundColor: tpl.color }}
-                              aria-hidden="true"
-                            />
-                            {tpl.name}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
+                  <StoreTemplatesPicker
+                    query={templateQuery}
+                    onQueryChange={setTemplateQuery}
+                    selectedName={name}
+                    selectedColor={color}
+                    onSelectTemplate={applyTemplate}
+                  />
                 )}
 
-                {/* 3. Store name + smart auto-match pill */}
                 <div>
                   <label
                     htmlFor="card-name"
@@ -516,7 +416,6 @@ export function CardFormModal({
                   )}
                 </div>
 
-                {/* 4. Card number (auto-detects code type!) */}
                 <div>
                   <label
                     htmlFor="card-number"
@@ -549,7 +448,6 @@ export function CardFormModal({
                   )}
                 </div>
 
-                {/* Live barcode preview */}
                 {effectiveFormat !== 'none' && number.trim().length > 0 && validation.valid && (
                   <div>
                     <div className="mb-1.5 flex items-center justify-between">
@@ -569,7 +467,6 @@ export function CardFormModal({
                   </div>
                 )}
 
-                {/* 5. Collapsible More Options (Color, Tags, Photos, Notes, Manual Code Type) */}
                 <div className="overflow-hidden rounded-2xl border border-zinc-200/90 bg-white dark:border-white/[0.08] dark:bg-[#2c2c2e]">
                   <button
                     type="button"
@@ -602,172 +499,27 @@ export function CardFormModal({
 
                   {moreOpen && (
                     <div className="space-y-5 border-t border-zinc-200/80 px-4 py-4 dark:border-white/[0.08]">
-                      {/* Color swatches */}
-                      <div>
-                        <span className="mb-2 block text-sm font-semibold text-zinc-700 dark:text-zinc-300">
-                          {t.form.colorLabel}
-                        </span>
-                        <div className="grid grid-cols-6 gap-2.5">
-                          {CARD_COLORS.map((swatch) => {
-                            const active = swatch.hex.toLowerCase() === color.toLowerCase();
-                            return (
-                              <button
-                                key={swatch.hex}
-                                type="button"
-                                onClick={() => {
-                                  setColor(swatch.hex);
-                                  setColorManuallyChosen(true);
-                                }}
-                                aria-label={lang === 'en' ? swatch.labelEn : swatch.labelCs}
-                                aria-pressed={active}
-                                style={{ backgroundColor: swatch.hex }}
-                                className={`flex h-10 w-full items-center justify-center rounded-xl text-white transition ${
-                                  active
-                                    ? 'scale-105 ring-2 ring-zinc-900 ring-offset-2 ring-offset-white dark:ring-white dark:ring-offset-[#2c2c2e]'
-                                    : 'hover:scale-105'
-                                }`}
-                              >
-                                {active && <Check className="h-4 w-4 stroke-[2.5]" />}
-                              </button>
-                            );
-                          })}
-                        </div>
-                      </div>
+                      <ColorSwatchPicker
+                        selectedColor={color}
+                        onSelectColor={(hex) => {
+                          setColor(hex);
+                          setColorManuallyChosen(true);
+                        }}
+                      />
 
-                      {/* Tags / Groups */}
-                      <div>
-                        <span className="mb-2 block text-sm font-semibold text-zinc-700 dark:text-zinc-300">
-                          {t.form.tagsLabel}
-                        </span>
-                        <div className="flex flex-wrap gap-2">
-                          {[...presetTags, ...extraTags].map((tag) => {
-                            const active = tags.includes(tag);
-                            return (
-                              <button
-                                key={tag}
-                                type="button"
-                                onClick={() => toggleTag(tag)}
-                                aria-pressed={active}
-                                className={`min-h-9 rounded-full border px-3 text-xs font-semibold transition ${
-                                  active
-                                    ? 'border-[#007aff] bg-[#007aff] text-white dark:border-[#0a84ff] dark:bg-[#0a84ff]'
-                                    : 'border-zinc-200 bg-zinc-50 text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-900/60 dark:text-zinc-300 dark:hover:bg-zinc-800'
-                                }`}
-                              >
-                                {tag}
-                              </button>
-                            );
-                          })}
-                        </div>
-                        <div className="mt-2.5 flex gap-2">
-                          <input
-                            type="text"
-                            value={customTag}
-                            onChange={(e) => setCustomTag(e.target.value)}
-                            onKeyDown={(e) => {
-                              if (e.key === 'Enter') {
-                                e.preventDefault();
-                                handleAddCustomTag();
-                              }
-                            }}
-                            placeholder={t.form.customTagPlaceholder}
-                            className="min-h-10 flex-1 rounded-xl border border-zinc-300 bg-white px-3 text-sm text-zinc-900 outline-none focus:border-[#007aff] dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"
-                          />
-                          <button
-                            type="button"
-                            onClick={handleAddCustomTag}
-                            className="inline-flex min-h-10 items-center gap-1 rounded-xl border border-zinc-300 bg-white px-3 text-xs font-semibold text-zinc-800 transition hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
-                          >
-                            <Plus className="h-3.5 w-3.5" />
-                            {t.form.addTag}
-                          </button>
-                        </div>
-                      </div>
+                      <CardTagsPicker
+                        tags={tags}
+                        onToggleTag={toggleTag}
+                        onAddTag={addTag}
+                      />
 
-                      {/* Front & Back photos */}
-                      <div>
-                        <span className="mb-2 block text-sm font-semibold text-zinc-700 dark:text-zinc-300">
-                          {t.form.photosLabel}
-                        </span>
-                        <div className="grid grid-cols-2 gap-3">
-                          {(
-                            [
-                              {
-                                side: 'front' as const,
-                                label: t.form.photoFront,
-                                preview: frontPreviewUrl,
-                                ref: frontPhotoInputRef,
-                                clear: () => setFrontImage(undefined),
-                              },
-                              {
-                                side: 'back' as const,
-                                label: t.form.photoBack,
-                                preview: backPreviewUrl,
-                                ref: backPhotoInputRef,
-                                clear: () => setBackImage(undefined),
-                              },
-                            ] as const
-                          ).map((slot) => (
-                            <div
-                              key={slot.side}
-                              className="flex flex-col rounded-2xl border border-zinc-200 bg-zinc-50/70 p-2.5 dark:border-zinc-700 dark:bg-zinc-900/60"
-                            >
-                              <span className="mb-1.5 text-xs font-semibold text-zinc-600 dark:text-zinc-400">
-                                {slot.label}
-                              </span>
-                              {slot.preview ? (
-                                <>
-                                  <img
-                                    src={slot.preview}
-                                    alt={slot.label}
-                                    className="aspect-[1.6/1] w-full rounded-xl object-cover ring-1 ring-black/5"
-                                  />
-                                  <div className="mt-2 flex gap-1.5">
-                                    <button
-                                      type="button"
-                                      onClick={() => slot.ref.current?.click()}
-                                      className="min-h-8 flex-1 rounded-xl border border-zinc-200 bg-white text-xs font-semibold text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
-                                    >
-                                      {t.form.photoReplace}
-                                    </button>
-                                    <button
-                                      type="button"
-                                      onClick={slot.clear}
-                                      aria-label={t.form.photoRemove}
-                                      className="flex min-h-8 w-8 items-center justify-center rounded-xl border border-red-200 bg-white text-red-600 hover:bg-red-50 dark:border-red-900/50 dark:bg-zinc-800 dark:text-red-400"
-                                    >
-                                      <Trash2 className="h-3.5 w-3.5" />
-                                    </button>
-                                  </div>
-                                </>
-                              ) : (
-                                <button
-                                  type="button"
-                                  disabled={compressingSide === slot.side}
-                                  onClick={() => slot.ref.current?.click()}
-                                  className="flex aspect-[1.6/1] w-full flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-zinc-300 bg-white text-xs font-semibold text-zinc-500 transition hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800/70 dark:text-zinc-400"
-                                >
-                                  <ImagePlus className="h-4 w-4" />
-                                  <span>
-                                    {compressingSide === slot.side
-                                      ? t.form.photoCompressing
-                                      : t.form.photoAdd}
-                                  </span>
-                                </button>
-                              )}
-                              <input
-                                ref={slot.ref}
-                                type="file"
-                                accept="image/*"
-                                onChange={(e) => void handleCardPhotoChange(slot.side, e)}
-                                className="hidden"
-                              />
-                            </div>
-                          ))}
-                        </div>
-                      </div>
+                      <CardPhotosPicker
+                        frontImage={frontImage}
+                        backImage={backImage}
+                        onChangeFront={setFrontImage}
+                        onChangeBack={setBackImage}
+                      />
 
-                      {/* Notes */}
                       <div>
                         <label
                           htmlFor="card-notes"
@@ -785,7 +537,6 @@ export function CardFormModal({
                         />
                       </div>
 
-                      {/* Optional manual code type override */}
                       <div>
                         <label
                           htmlFor="card-format"
@@ -813,7 +564,6 @@ export function CardFormModal({
                   )}
                 </div>
 
-                {/* Submit */}
                 <div className="pt-1">
                   <button
                     type="submit"
