@@ -3,6 +3,7 @@ import { AnimatePresence } from 'framer-motion';
 import type { Card } from '../db';
 import { useViewMode } from '../hooks/useViewMode';
 import type { BackupReminderState } from '../lib/backup';
+import type { NearbyCard } from '../lib/geo';
 import { triggerHaptic } from '../lib/haptics';
 import { interpolate, useI18n } from '../i18n';
 import type { SortMode } from '../types/card';
@@ -11,6 +12,7 @@ import { CardContextMenu } from '../components/CardContextMenu';
 import { CardTile } from '../components/CardTile';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { EmptyWalletState } from '../components/EmptyWalletState';
+import { NearbyCardsSection } from '../components/NearbyCardsSection';
 import { SafariInstallBanner } from '../components/SafariInstallBanner';
 import { SearchToolbar } from '../components/SearchToolbar';
 import { ShareCardModal } from '../components/ShareCardModal';
@@ -18,6 +20,7 @@ import { TagFilterBar } from '../components/TagFilterBar';
 
 interface HomePageProps {
   cards: Card[] | undefined;
+  nearbyCards: NearbyCard[];
   backupStatus: BackupReminderState;
   showSafariBanner: boolean;
   onDismissSafariBanner: () => void;
@@ -32,6 +35,7 @@ interface HomePageProps {
 
 export function HomePage({
   cards,
+  nearbyCards,
   backupStatus,
   showSafariBanner,
   onDismissSafariBanner,
@@ -181,6 +185,8 @@ export function HomePage({
         <EmptyWalletState onAddCard={onAddCard} />
       ) : (
         <>
+          <NearbyCardsSection nearby={nearbyCards} onSelectCard={onSelectCard} />
+
           <SearchToolbar
             query={query}
             onQueryChange={setQuery}
