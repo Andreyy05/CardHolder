@@ -243,8 +243,10 @@ export async function renderBarcodeToCanvas(
  */
 export function mapZxingFormat(zxingFormat: number): BarcodeFormat {
   // @zxing/library BarcodeFormat enum values:
-  // CODE_39 = 2, CODE_128 = 4, DATA_MATRIX = 5, EAN_8 = 6, EAN_13 = 7, PDF_417 = 10, QR_CODE = 11, UPC_A = 14
+  // AZTEC = 0, CODE_39 = 2, CODE_128 = 4, DATA_MATRIX = 5, EAN_8 = 6, EAN_13 = 7, PDF_417 = 10, QR_CODE = 11, UPC_A = 14
   switch (zxingFormat) {
+    case 0:
+      return 'aztec';
     case 2:
       return 'code39';
     case 4:
@@ -287,6 +289,8 @@ export function mapDetectorFormat(detectorFormat: string): BarcodeFormat {
       return 'pdf417';
     case 'data_matrix':
       return 'datamatrix';
+    case 'aztec':
+      return 'aztec';
     default:
       return 'code128';
   }
