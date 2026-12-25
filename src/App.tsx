@@ -177,8 +177,14 @@ export function App() {
 
   const handlePinCardLocation = useCallback(
     async (id: string) => {
-      const ok = await rememberCardHere(id, true);
-      showToast(ok ? t.detail.locationPinned : t.settings.locationUnavailable);
+      const result = await rememberCardHere(id, true);
+      showToast(
+        result === 'saved'
+          ? t.detail.locationPinned
+          : result === 'denied'
+            ? t.settings.locationDenied
+            : t.settings.locationUnavailable
+      );
     },
     [rememberCardHere, showToast, t]
   );
@@ -285,7 +291,6 @@ export function App() {
           <CardDetailPage
             key={selectedCard.id}
             card={selectedCard}
-            locationEnabled={nearby.enabled}
             onBack={() => setSelectedCardId(null)}
             onEdit={handleOpenEdit}
             onDelete={handleDeleteCard}

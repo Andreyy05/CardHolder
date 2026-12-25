@@ -96,18 +96,28 @@ export function useNearbyCards(cards: Card[] | undefined) {
 
   /** Zapamatuje si prodejnu, kde uživatel kartu právě otevřel nebo přidal. */
   const rememberCardHere = useCallback(
-    async (cardId: string, force = false): Promise<boolean> => {
-      if (!enabled) return false;
+    async (cardId: string, force = false): Promise<'saved' | 'denied' | 'unavailable'> => {
+      if (!force && !enabled) return 'unavailable';
       try {
         const pos = await getCurrentPosition({ maximumAge: force ? 0 : 30_000 });
         const point = toPoint(pos);
         setPosition(point);
-        if (!force && pos.coords.accuracy > MAX_ACCURACY_TO_REMEMBER_METERS) return false;
+        if (force && !enabled) {
+          writeEnabled(true);
+          setEnabledState(true);
+          setStatus('ready');
+        }
+        if (!force && pos.coords.accuracy > MAX_ACCURACY_TO_REMEMBER_METERS) {
+          return 'unavailable';
+        }
         await rememberCardLocation(cardId, (existing) => mergeCardLocation(existing, point));
-        return true;
-      } catch {
-        // Bez polohy kartu prostě nezapamatujeme.
-        return false;
+        return 'saved';
+      } catch (err) {
+        if (force && isPermissionDenied(err)) {
+          setStatus('denied');
+          return 'denied';
+        }
+        return 'unavailable';
       }
     },
     [enabled]

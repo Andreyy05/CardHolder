@@ -29,7 +29,6 @@ import { WalletPassHeader } from '../components/WalletPassHeader';
 
 interface CardDetailPageProps {
   card: Card;
-  locationEnabled: boolean;
   onBack: () => void;
   onEdit: (card: Card) => void;
   onDelete: (id: string) => Promise<void>;
@@ -41,7 +40,6 @@ interface CardDetailPageProps {
 
 export function CardDetailPage({
   card,
-  locationEnabled,
   onBack,
   onEdit,
   onDelete,
@@ -354,7 +352,6 @@ export function CardDetailPage({
 
             <CardLocationBar
               locationCount={card.locations?.length ?? 0}
-              locationEnabled={locationEnabled}
               pinning={pinningLocation}
               onPinHere={() => {
                 setPinningLocation(true);

@@ -4,7 +4,6 @@ import { interpolate, useI18n } from '../i18n';
 
 interface CardLocationBarProps {
   locationCount: number;
-  locationEnabled: boolean;
   pinning: boolean;
   onPinHere: () => void;
   onForget: () => void;
@@ -12,14 +11,14 @@ interface CardLocationBarProps {
 
 export function CardLocationBar({
   locationCount,
-  locationEnabled,
   pinning,
   onPinHere,
   onForget,
 }: CardLocationBarProps) {
   const { t } = useI18n();
+  const geoSupported = typeof navigator !== 'undefined' && 'geolocation' in navigator;
 
-  if (!locationEnabled && locationCount === 0) return null;
+  if (!geoSupported && locationCount === 0) return null;
 
   const label =
     locationCount === 0
@@ -35,7 +34,7 @@ export function CardLocationBar({
         {label}
       </span>
       <div className="flex items-center gap-2">
-        {locationEnabled && (
+        {geoSupported && (
           <button
             type="button"
             disabled={pinning}
@@ -45,7 +44,7 @@ export function CardLocationBar({
             }}
             className="rounded-full bg-[#007aff]/12 px-3 py-1.5 font-semibold text-[#007aff] transition hover:bg-[#007aff]/20 disabled:opacity-50 dark:bg-[#0a84ff]/20 dark:text-[#0a84ff]"
           >
-            {t.detail.locationPinHere}
+            {pinning ? t.detail.locationPinning : t.detail.locationPinHere}
           </button>
         )}
         {locationCount > 0 && (
