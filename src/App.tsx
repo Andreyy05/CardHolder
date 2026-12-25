@@ -88,6 +88,16 @@ export function App() {
       setAutoStartScanner(false);
       setPrefillSharedCard(sharedFromUrl);
       setFormOpen(true);
+      return;
+    }
+
+    const action = new URLSearchParams(window.location.search).get('action');
+    if (action === 'scan') {
+      window.history.replaceState({}, '', window.location.pathname + window.location.hash);
+      setEditingCard(null);
+      setPrefillSharedCard(null);
+      setAutoStartScanner(true);
+      setFormOpen(true);
     }
   }, []);
 
