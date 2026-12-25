@@ -59,6 +59,13 @@ export const cs = {
     cancel: 'Zrušit',
     confirmDelete: 'Smazat',
     renderError: 'Kód se nepodařilo vykreslit. Zkontrolujte prosím číslo a formát.',
+    locationCount: 'Zapamatováno v {count} prodejnách',
+    locationCountOne: 'Zapamatováno v 1 prodejně',
+    locationEmpty: 'Zatím žádné zapamatované místo',
+    locationPinHere: 'Připnout zde',
+    locationPinned: 'Poloha prodejny uložena.',
+    locationForget: 'Zapomenout',
+    locationCleared: 'Místa této kartičky byla smazána.',
   },
   form: {
     addTitle: 'Nová kartička',
