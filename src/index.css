@@ -16,6 +16,12 @@ html {
   color: #000000;
 }
 
+button,
+a,
+[role="button"] {
+  touch-action: manipulation;
+}
+
 html.dark {
   background-color: #000000;
   color: #ffffff;

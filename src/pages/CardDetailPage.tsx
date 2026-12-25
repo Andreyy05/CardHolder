@@ -70,7 +70,9 @@ export function CardDetailPage({
   const wakeLocked = useWakeLock(true);
 
   useEffect(() => {
-    onMarkUsed(card.id);
+    // Odložení zápisu použití po dokončení otevírací animace udrží plynulých 60/120 fps.
+    const timer = window.setTimeout(() => onMarkUsed(card.id), 180);
+    return () => window.clearTimeout(timer);
   }, [card.id, onMarkUsed]);
 
   useEffect(() => {
@@ -136,11 +138,11 @@ export function CardDetailPage({
             onBack();
           }
         }}
-        initial={{ opacity: 0, y: 28 }}
+        initial={{ opacity: 0, y: 24 }}
         animate={{ opacity: 1, y: 0 }}
-        exit={{ opacity: 0, y: 40 }}
-        transition={{ type: 'spring', damping: 32, stiffness: 360 }}
-        className="fixed inset-0 z-30 flex flex-col overflow-y-auto bg-[#f2f2f7] dark:bg-black"
+        exit={{ opacity: 0, y: 36 }}
+        transition={{ type: 'spring', damping: 34, stiffness: 460, mass: 0.85 }}
+        className="fixed inset-0 z-30 flex flex-col overflow-y-auto overscroll-contain bg-[#f2f2f7] will-change-transform dark:bg-black"
       >
         <header
           onPointerDown={(e) => dragControls.start(e)}

@@ -90,22 +90,22 @@ export function CardTile({
   if (layoutMode === 'stack') {
     return (
       <motion.div
-        layout
-        initial={{ opacity: 0, y: 12 }}
+        layout="position"
+        initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.96 }}
-        transition={{ duration: 0.18, ease: 'easeOut' }}
-        whileTap={{ scale: 0.985 }}
+        transition={{ duration: 0.15, ease: [0.22, 1, 0.36, 1] }}
+        whileTap={{ scale: 0.98 }}
         style={{ zIndex: stackIndex + 1 }}
-        className={stackIndex > 0 ? '-mt-8' : ''}
+        className={`${stackIndex > 0 ? '-mt-8 ' : ''}will-change-transform`}
       >
         <div
           {...sharedInteractiveProps}
-          className="relative flex min-h-[104px] w-full cursor-pointer select-none items-start justify-between gap-3 overflow-hidden rounded-[24px] px-5 pt-4 pb-11 shadow-[0_-4px_18px_rgba(0,0,0,0.16)] ring-1 ring-white/18 transition-transform hover:-translate-y-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#007aff]"
+          className="relative flex min-h-[104px] w-full cursor-pointer select-none items-start justify-between gap-3 overflow-hidden rounded-[24px] px-5 pt-4 pb-11 shadow-[0_-4px_18px_rgba(0,0,0,0.16)] ring-1 ring-white/18 transition-transform duration-150 hover:-translate-y-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#007aff]"
         >
           <div className="flex min-w-0 items-center gap-3.5">
             <div
-              className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl text-sm font-bold tracking-tight backdrop-blur-sm ${
+              className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl text-sm font-bold tracking-tight ${
                 isLightText ? 'bg-white/20 text-white' : 'bg-black/10 text-zinc-900'
               }`}
             >
@@ -153,13 +153,13 @@ export function CardTile({
 
   return (
     <motion.div
-      layout
+      layout="position"
       initial={{ opacity: 0, scale: 0.96 }}
       animate={{ opacity: 1, scale: 1 }}
       exit={{ opacity: 0, scale: 0.96 }}
-      transition={{ duration: 0.18, ease: 'easeOut' }}
-      whileTap={{ scale: 0.97 }}
-      className="relative"
+      transition={{ duration: 0.15, ease: [0.22, 1, 0.36, 1] }}
+      whileTap={{ scale: 0.965 }}
+      className="relative will-change-transform"
     >
       <div
         {...sharedInteractiveProps}
@@ -167,7 +167,7 @@ export function CardTile({
       >
         <div className="flex items-start justify-between gap-2">
           <div
-            className={`flex h-11 w-11 items-center justify-center rounded-2xl text-sm font-bold tracking-tight backdrop-blur-sm ${
+            className={`flex h-11 w-11 items-center justify-center rounded-2xl text-sm font-bold tracking-tight ${
               isLightText ? 'bg-white/20 text-white' : 'bg-black/10 text-zinc-900'
             }`}
           >

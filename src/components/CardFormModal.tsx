@@ -390,8 +390,8 @@ export function CardFormModal({
               initial={{ y: '100%' }}
               animate={{ y: 0 }}
               exit={{ y: '100%' }}
-              transition={{ type: 'spring', damping: 32, stiffness: 360 }}
-              className="relative z-10 flex max-h-[92dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-[30px] bg-[#f2f2f7] shadow-2xl dark:bg-[#1c1c1e] sm:rounded-[30px]"
+              transition={{ type: 'spring', damping: 34, stiffness: 460, mass: 0.85 }}
+              className="relative z-10 flex max-h-[92dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-[30px] bg-[#f2f2f7] shadow-2xl will-change-transform dark:bg-[#1c1c1e] sm:rounded-[30px]"
             >
               <div
                 onPointerDown={(e) => dragControls.start(e)}

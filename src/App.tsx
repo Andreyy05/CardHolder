@@ -100,6 +100,12 @@ export function App() {
       setAutoStartScanner(true);
       setFormOpen(true);
     }
+
+    // Přednačtení generátoru kódů na pozadí, aby první otevření karty bylo okamžité.
+    const idleTimer = window.setTimeout(() => {
+      void import('bwip-js/browser');
+    }, 800);
+    return () => window.clearTimeout(idleTimer);
   }, []);
 
   const selectedCard = useMemo(

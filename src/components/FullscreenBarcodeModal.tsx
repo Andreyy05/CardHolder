@@ -25,9 +25,10 @@ export function FullscreenBarcodeModal({
           role="dialog"
           aria-modal="true"
           aria-label={card.name}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
+          initial={{ opacity: 0, scale: 0.96 }}
+          animate={{ opacity: 1, scale: 1 }}
+          exit={{ opacity: 0, scale: 0.96 }}
+          transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
           onClick={onClose}
           className="fixed inset-0 z-50 flex cursor-pointer flex-col items-center justify-between bg-white p-6 text-black"
         >

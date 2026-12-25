@@ -49,7 +49,7 @@ export function BottomNav({
         {active && (
           <motion.span
             layoutId="ios-island-active-tab"
-            transition={{ type: 'spring', stiffness: 460, damping: 34 }}
+            transition={{ type: 'spring', stiffness: 560, damping: 38, mass: 0.8 }}
             className="absolute inset-0 rounded-full bg-black/[0.07] dark:bg-white/[0.14]"
             aria-hidden="true"
           />
