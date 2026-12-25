@@ -140,10 +140,11 @@ export function App() {
       if (editingCard) {
         await updateCard(editingCard.id, input);
       } else {
-        await addCard(input);
+        const created = await addCard(input);
+        void rememberCardHere(created.id);
       }
     },
-    [editingCard]
+    [editingCard, rememberCardHere]
   );
 
   const handleDeleteCard = useCallback(async (id: string) => {
