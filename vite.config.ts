@@ -62,6 +62,20 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
+        // OCR (~7 MB) se do první instalace nepřidává – stáhne se až při prvním
+        // načtení screenshotu a pak zůstane v offline cache.
+        globIgnores: ['**/ocr/**'],
+        runtimeCaching: [
+          {
+            urlPattern: /\/ocr\//,
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'karticky-ocr',
+              expiration: { maxEntries: 10 },
+              cacheableResponse: { statuses: [200] },
+            },
+          },
+        ],
         cleanupOutdatedCaches: true,
         clientsClaim: true,
         skipWaiting: true,
