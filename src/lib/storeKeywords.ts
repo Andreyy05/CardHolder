@@ -42,4 +42,65 @@ export const STORE_KEYWORDS: Record<string, string[]> = {
   grandoptical: ['grandoptical', 'grand optical'],
   fokus: ['fokusoptik', 'fokus optik'],
 
+  // Dům, zahrada & nábytek
+  ikea: ['ikea'],
+  obi: ['heyobi', 'obi cz', 'obicard'],
+  hornbach: ['hornbach'],
+  bauhaus: ['bauhaus'],
+  unihobby: ['unihobby', 'uni hobby'],
+  mountfield: ['mountfield'],
+  xxxlutz: ['xxxlutz'],
+  mobelix: ['mobelix'],
+  sconto: ['sconto'],
+  jysk: ['jysk'],
+  asko: ['asko', 'askonabytek'],
+  action: ['action'],
+  pepco: ['pepco'],
+  kik: ['mykik', 'kik'],
+
+  // Sport & outdoor
+  decathlon: ['decathlon'],
+  sportisimo: ['sportisimo'],
+  intersport: ['intersport'],
+  hervis: ['hervis'],
+  hudy: ['hudysport', 'hudy'],
+  rockpoint: ['rockpoint', 'rock point'],
+  alpinepro: ['alpinepro', 'alpine pro'],
+
+  // Elektronika
+  datart: ['datart'],
+  alza: ['alza'],
+  planeo: ['planeo'],
+  smarty: ['smarty'],
+  istyle: ['istyle'],
+
+  // Oblečení & obuv
+  hm: ['hm com', 'h m member'],
+  ca: ['c a', 'canda'],
+  deichmann: ['deichmann'],
+  ccc: ['ccc'],
+  bata: ['bata'],
+  humanic: ['humanic'],
+  newyorker: ['newyorker', 'new yorker'],
+
+  // Tankování & cestování
+  orlen: ['orlen', 'tankarta'],
+  mol: ['molmove', 'mol move'],
+  shell: ['shell', 'clubsmart'],
+  omv: ['omv', 'mystation'],
+  'cd-inkarta': ['cd cz', 'ceskedrahy', 'inkarta', 'in karta'],
+
+  // Jídlo, káva, knihy, zábava, mazlíčci
+  starbucks: ['starbucks'],
+  costa: ['costa coffee', 'costacoffee'],
+  mcdonalds: ['mcdonalds'],
+  kfc: ['kfc'],
+  knihy: ['knihydobrovsky', 'knihy dobrovsky', 'dobrovsky'],
+  luxor: ['luxor'],
+  cinemacity: ['cinemacity', 'cinema city'],
+  cinestar: ['cinestar'],
+  superzoo: ['superzoo', 'super zoo'],
+  petcenter: ['petcenter', 'pet center'],
+  sparkys: ['sparkys'],
+  pompo: ['pompo'],
 };
