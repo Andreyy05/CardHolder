@@ -127,6 +127,7 @@ export function ScannerModal({ open, onDetected, onClose }: ScannerModalProps) {
             'qr_code',
             'pdf417',
             'data_matrix',
+            'aztec',
           ];
           const supported =
             typeof DetectorCtor.getSupportedFormats === 'function'
