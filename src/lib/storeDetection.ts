@@ -61,13 +61,13 @@ export function detectStoreFromLearnedCards(
   value: string,
   cards: Pick<Card, 'name' | 'number' | 'color' | 'tags'>[]
 ): Pick<Card, 'name' | 'color' | 'tags'> | undefined {
-  const digits = value.replace(/\s+/g, '');
-  if (!/^\d+$/.test(digits) || digits.length < LEARNED_PREFIX_LENGTH + 2) return undefined;
-  const prefix = digits.slice(0, LEARNED_PREFIX_LENGTH);
+  const clean = value.replace(/[\s-]+/g, '').toUpperCase();
+  if (clean.length < LEARNED_PREFIX_LENGTH + 2) return undefined;
+  const prefix = clean.slice(0, LEARNED_PREFIX_LENGTH);
 
   const matches = cards.filter((card) => {
-    const other = card.number.replace(/\s+/g, '');
-    return other !== digits && other.startsWith(prefix);
+    const other = card.number.replace(/[\s-]+/g, '').toUpperCase();
+    return other !== clean && other.startsWith(prefix);
   });
   if (matches.length === 0) return undefined;
 
