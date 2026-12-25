@@ -280,39 +280,42 @@ export function CardFormModal({
       // Pokud se obchod nepoznal ze samotného kódu (typicky číselný kód na screenshotu z Klarny),
       // přečteme text na obrázku pomocí offline OCR a zkusíme poznat obchod i číslo z textu.
       if ((!decoded || !storeMatched) && !initialCard) {
-        if (!name.trim()) {
-          setScanNotice({ kind: 'ok', text: t.form.recognizingStore });
-          const ocrText = await recognizeScreenshotText(canvas).catch(() => '');
-          const ocrStore = ocrText ? detectStoreFromScreenshotText(ocrText) : undefined;
-          const ocrNumber = !decoded && ocrText ? extractCardNumberFromText(ocrText) : undefined;
+        setScanNotice({ kind: 'ok', text: t.form.recognizingStore });
+        const ocrText = await recognizeScreenshotText(canvas).catch(() => '');
+        const ocrStore = !name.trim() && ocrText ? detectStoreFromScreenshotText(ocrText) : undefined;
+        const ocrNumber = !decoded && ocrText ? extractCardNumberFromText(ocrText) : undefined;
 
-          if (ocrStore) {
-            applyTemplateQuietly(ocrStore);
-            triggerHaptic(10);
-          }
-          if (ocrNumber) {
-            setNumber(ocrNumber);
-            setFormatOverride('auto');
-          }
+        if (ocrStore) {
+          applyTemplateQuietly(ocrStore);
+          triggerHaptic(10);
+        }
+        if (ocrNumber) {
+          setNumber(ocrNumber);
+          setFormatOverride('auto');
+        }
 
-          if (decoded && ocrStore && fmtLabel) {
-            setScanNotice({
-              kind: 'ok',
-              text: interpolate(t.form.storeDetected, { format: fmtLabel, name: ocrStore.name }),
-            });
-          } else if (!decoded && ocrStore) {
-            setScanNotice({
-              kind: 'ok',
-              text: interpolate(t.form.ocrPartialSuccess, { name: ocrStore.name }),
-            });
-          } else if (!decoded && !ocrNumber) {
-            setScanNotice({ kind: 'err', text: t.form.imageDecodeError });
-          } else if (!decoded && ocrNumber) {
-            setScanNotice({
-              kind: 'ok',
-              text: interpolate(t.form.scanSuccess, { format: 'OCR' }),
-            });
-          }
+        if (decoded && ocrStore && fmtLabel) {
+          setScanNotice({
+            kind: 'ok',
+            text: interpolate(t.form.storeDetected, { format: fmtLabel, name: ocrStore.name }),
+          });
+        } else if (!decoded && ocrStore) {
+          setScanNotice({
+            kind: 'ok',
+            text: interpolate(t.form.ocrPartialSuccess, { name: ocrStore.name }),
+          });
+        } else if (!decoded && ocrNumber) {
+          setScanNotice({
+            kind: 'ok',
+            text: interpolate(t.form.scanSuccess, { format: 'OCR' }),
+          });
+        } else if (!decoded) {
+          setScanNotice({ kind: 'err', text: t.form.imageDecodeError });
+        } else if (fmtLabel) {
+          setScanNotice({
+            kind: 'ok',
+            text: interpolate(t.form.scanSuccess, { format: fmtLabel }),
+          });
         }
       } else if (!decoded) {
         setScanNotice({ kind: 'err', text: t.form.imageDecodeError });
