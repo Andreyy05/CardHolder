@@ -76,7 +76,8 @@ Všechny kódy se validují před uložením a vykreslují lokálně na `<canvas
 | **Code 39** | 1D | `A–Z`, `0–9`, mezera a `- . $ / + %` (automatický převod na velká písmena) |
 | **QR kód** | 2D | Libovolný UTF-8 řetězec, členské ID nebo URL |
 | **PDF417** | 2D | Vícerozměrný řádkový kód používaný na dopravních a členských průkazech |
-| **Data Matrix** | 2D | Kompaktní 2D maticový kód |
+- **Data Matrix** | 2D | Kompaktní 2D maticový kód |
+| **Aztec** | 2D | 2D kód používaný např. na ČD In Kartě a jízdenkách |
 | **Bez kódu** | — | Karty pouze s členským číslem, poznámkou nebo fotkami přední a zadní strany |
 
 ---
