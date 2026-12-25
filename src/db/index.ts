@@ -9,6 +9,7 @@ export type BarcodeFormat =
   | 'qrcode'
   | 'pdf417'
   | 'datamatrix'
+  | 'aztec'
   | 'none';
 
 export interface CardLocation {
