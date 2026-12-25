@@ -234,6 +234,47 @@ export const CZECH_STORE_TEMPLATES: StoreTemplate[] = [
   { id: 'spokojeny-pes', name: 'Spokojený pes', color: '#ea580c', format: 'qrcode', defaultTag: 'Ostatní' },
   { id: 'pandora', name: 'PANDORA', color: '#be185d', format: 'qrcode', defaultTag: 'Ostatní' },
   { id: 'swarovski', name: 'Swarovski', color: '#1e3a8a', format: 'qrcode', defaultTag: 'Ostatní' },
+
+  // Pánská a česká móda, obuv & spodní prádlo
+  { id: 'bandi', name: 'BANDI Vamos', color: '#18181b', format: 'ean13', defaultTag: 'Oblečení' },
+  { id: 'blazek', name: 'Blažek', color: '#18181b', format: 'ean13', defaultTag: 'Oblečení' },
+  { id: 'kara', name: 'KARA', color: '#334155', format: 'ean13', defaultTag: 'Oblečení' },
+  { id: 'bushman', name: 'BUSHMAN', color: '#4d7c0f', format: 'ean13', defaultTag: 'Oblečení' },
+  { id: 'wojas', name: 'WOJAS', color: '#18181b', format: 'ean13', defaultTag: 'Oblečení' },
+  { id: 'tamaris', name: 'Tamaris', color: '#be185d', format: 'qrcode', defaultTag: 'Oblečení' },
+  { id: 'gant', name: 'GANT', color: '#1e3a8a', format: 'qrcode', defaultTag: 'Oblečení' },
+  { id: 'lacoste', name: 'Lacoste', color: '#15803d', format: 'qrcode', defaultTag: 'Oblečení' },
+  { id: 'levis', name: "Levi's", color: '#b91c1c', format: 'qrcode', defaultTag: 'Oblečení' },
+  { id: 'replay', name: 'Replay', color: '#18181b', format: 'qrcode', defaultTag: 'Oblečení' },
+  { id: 'vans', name: 'Vans', color: '#18181b', format: 'qrcode', defaultTag: 'Oblečení' },
+  { id: 'converse', name: 'Converse', color: '#18181b', format: 'qrcode', defaultTag: 'Oblečení' },
+  { id: 'etam', name: 'Etam', color: '#be185d', format: 'qrcode', defaultTag: 'Oblečení' },
+  { id: 'triumph', name: 'Triumph', color: '#b91c1c', format: 'ean13', defaultTag: 'Oblečení' },
+
+  // Auto, pneuservisy, autodíly & myčky
+  { id: 'bestdrive', name: 'BestDrive', color: '#ea580c', format: 'code128', defaultTag: 'Tankování' },
+  { id: 'autokelly', name: 'Auto Kelly', color: '#dc2626', format: 'code128', defaultTag: 'Tankování' },
+  { id: 'euromaster', name: 'Euromaster', color: '#1d4ed8', format: 'code128', defaultTag: 'Tankování' },
+  { id: 'pneuboss', name: 'Pneuboss', color: '#18181b', format: 'code128', defaultTag: 'Tankování' },
+  { id: 'imo', name: 'IMO Car Wash', color: '#0284c7', format: 'qrcode', defaultTag: 'Tankování' },
+  { id: 'tank-ono', name: 'Tank ONO', color: '#dc2626', format: 'code128', defaultTag: 'Tankování' },
+  { id: 'bp', name: 'BP', color: '#15803d', format: 'ean13', defaultTag: 'Tankování' },
+  { id: 'skoda', name: 'MyŠKODA', color: '#15803d', format: 'qrcode', defaultTag: 'Tankování' },
+
+  // Sport, wellness, dílna & ostatní
+  { id: 'multisport', name: 'MultiSport', color: '#dc2626', format: 'code128', defaultTag: 'Sport' },
+  { id: 'husky', name: 'Husky', color: '#0369a1', format: 'ean13', defaultTag: 'Sport' },
+  { id: 'kilpi', name: 'Kilpi', color: '#dc2626', format: 'ean13', defaultTag: 'Sport' },
+  { id: 'loap', name: 'LOAP', color: '#1d4ed8', format: 'ean13', defaultTag: 'Sport' },
+  { id: 'aquapalace', name: 'Aquapalace Praha', color: '#0284c7', format: 'qrcode', defaultTag: 'Ostatní' },
+  { id: 'saunia', name: 'Saunia', color: '#7c2d12', format: 'qrcode', defaultTag: 'Ostatní' },
+  { id: 'infinit', name: 'Infinit', color: '#0f766e', format: 'qrcode', defaultTag: 'Ostatní' },
+  { id: 'knihcentrum', name: 'Knihcentrum', color: '#1d4ed8', format: 'ean13', defaultTag: 'Ostatní' },
+  { id: 'albi', name: 'Albi', color: '#0284c7', format: 'ean13', defaultTag: 'Ostatní' },
+  { id: 'eta', name: 'ETA', color: '#dc2626', format: 'ean13', defaultTag: 'Elektronika' },
+  { id: 'karcher', name: 'Kärcher', color: '#ca8a04', format: 'code128', defaultTag: 'Dům & Zahrada' },
+  { id: 'bosch', name: 'Bosch', color: '#0284c7', format: 'qrcode', defaultTag: 'Dům & Zahrada' },
+  { id: 'makita', name: 'Makita', color: '#0f766e', format: 'code128', defaultTag: 'Dům & Zahrada' },
 ];
 
 function normalizeForMatch(value: string): string {
