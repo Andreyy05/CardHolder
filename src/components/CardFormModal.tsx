@@ -12,11 +12,16 @@ import { getAllCards, type BarcodeFormat, type Card, type NewCardInput } from '.
 import {
   BARCODE_FORMATS,
   detectBarcodeFormat,
-  mapZxingFormat,
   validateBarcodeValue,
 } from '../lib/barcode';
 import { CARD_COLORS } from '../lib/colors';
 import { triggerHaptic } from '../lib/haptics';
+import { decodeCodeFromCanvas, loadImageToCanvas } from '../lib/imageScan';
+import { recognizeScreenshotText } from '../lib/ocr';
+import {
+  detectStoreFromScreenshotText,
+  extractCardNumberFromText,
+} from '../lib/screenshotText';
 import { decodeSharedCard, type SharedCardData } from '../lib/shareCard';
 import { detectStore } from '../lib/storeDetection';
 import {
@@ -146,7 +151,17 @@ export function CardFormModal({
   const effectiveFormatLabel =
     BARCODE_FORMATS.find((f) => f.id === effectiveFormat)?.label ?? effectiveFormat;
 
-  const applyScannedResult = (detectedValue: string, detectedFormat: BarcodeFormat) => {
+  const applyTemplateQuietly = (tpl: StoreTemplate) => {
+    setName(tpl.name);
+    setColor(tpl.color);
+    setColorManuallyChosen(true);
+    setTags((prev) => (prev.includes(tpl.defaultTag) ? prev : [...prev, tpl.defaultTag]));
+  };
+
+  const applyScannedResult = async (
+    detectedValue: string,
+    detectedFormat: BarcodeFormat
+  ): Promise<boolean> => {
     const shared = decodeSharedCard(detectedValue);
     if (shared) {
       setName(shared.name);
@@ -161,7 +176,7 @@ export function CardFormModal({
         kind: 'ok',
         text: interpolate(t.form.sharedCardLoaded, { name: shared.name }),
       });
-      return;
+      return true;
     }
 
     setNumber(detectedValue);
@@ -175,37 +190,33 @@ export function CardFormModal({
     });
 
     // Automatické rozpoznání obchodu – jen u nové karty a pokud uživatel ještě nezadal název.
-    if (initialCard || name.trim()) return;
-    void (async () => {
-      let savedCards: Card[] = [];
-      try {
-        savedCards = await getAllCards();
-      } catch {
-        // Bez přístupu k DB stále funguje rozpoznání podle textu v kódu.
-      }
-      const detection = detectStore(detectedValue, savedCards);
-      if (!detection) return;
+    if (initialCard || name.trim()) return true;
+    let savedCards: Card[] = [];
+    try {
+      savedCards = await getAllCards();
+    } catch {
+      // Bez přístupu k DB stále funguje rozpoznání podle textu v kódu.
+    }
+    const detection = detectStore(detectedValue, savedCards);
+    if (!detection) return false;
 
-      let detectedName: string;
-      if (detection.source === 'template') {
-        const tpl = detection.template;
-        detectedName = tpl.name;
-        setName(tpl.name);
-        setColor(tpl.color);
-        setTags((prev) => (prev.includes(tpl.defaultTag) ? prev : [...prev, tpl.defaultTag]));
-      } else {
-        detectedName = detection.name;
-        setName(detection.name);
-        setColor(detection.color);
-        if (detection.tags?.length) setTags(detection.tags);
-      }
+    let detectedName: string;
+    if (detection.source === 'template') {
+      detectedName = detection.template.name;
+      applyTemplateQuietly(detection.template);
+    } else {
+      detectedName = detection.name;
+      setName(detection.name);
+      setColor(detection.color);
+      if (detection.tags?.length) setTags(detection.tags);
       setColorManuallyChosen(true);
-      triggerHaptic(10);
-      setScanNotice({
-        kind: 'ok',
-        text: interpolate(t.form.storeDetected, { format: fmtLabel, name: detectedName }),
-      });
-    })();
+    }
+    triggerHaptic(10);
+    setScanNotice({
+      kind: 'ok',
+      text: interpolate(t.form.storeDetected, { format: fmtLabel, name: detectedName }),
+    });
+    return true;
   };
 
   const applyTemplate = (tpl: StoreTemplate) => {
@@ -254,16 +265,61 @@ export function CardFormModal({
     setDecodingImage(true);
     setScanNotice(null);
 
-    const url = URL.createObjectURL(file);
     try {
-      const { BrowserMultiFormatReader } = await import('@zxing/browser');
-      const reader = new BrowserMultiFormatReader();
-      const result = await reader.decodeFromImageUrl(url);
-      applyScannedResult(result.getText(), mapZxingFormat(Number(result.getBarcodeFormat())));
+      const canvas = await loadImageToCanvas(file);
+      const decoded = await decodeCodeFromCanvas(canvas);
+      const fmtLabel = decoded
+        ? BARCODE_FORMATS.find((f) => f.id === decoded.format)?.label ?? decoded.format
+        : null;
+
+      let storeMatched = false;
+      if (decoded) {
+        storeMatched = await applyScannedResult(decoded.text, decoded.format);
+      }
+
+      // Pokud se obchod nepoznal ze samotného kódu (typicky číselný kód na screenshotu z Klarny),
+      // přečteme text na obrázku pomocí offline OCR a zkusíme poznat obchod i číslo z textu.
+      if ((!decoded || !storeMatched) && !initialCard) {
+        if (!name.trim()) {
+          setScanNotice({ kind: 'ok', text: t.form.recognizingStore });
+          const ocrText = await recognizeScreenshotText(canvas).catch(() => '');
+          const ocrStore = ocrText ? detectStoreFromScreenshotText(ocrText) : undefined;
+          const ocrNumber = !decoded && ocrText ? extractCardNumberFromText(ocrText) : undefined;
+
+          if (ocrStore) {
+            applyTemplateQuietly(ocrStore);
+            triggerHaptic(10);
+          }
+          if (ocrNumber) {
+            setNumber(ocrNumber);
+            setFormatOverride('auto');
+          }
+
+          if (decoded && ocrStore && fmtLabel) {
+            setScanNotice({
+              kind: 'ok',
+              text: interpolate(t.form.storeDetected, { format: fmtLabel, name: ocrStore.name }),
+            });
+          } else if (!decoded && ocrStore) {
+            setScanNotice({
+              kind: 'ok',
+              text: interpolate(t.form.ocrPartialSuccess, { name: ocrStore.name }),
+            });
+          } else if (!decoded && !ocrNumber) {
+            setScanNotice({ kind: 'err', text: t.form.imageDecodeError });
+          } else if (!decoded && ocrNumber) {
+            setScanNotice({
+              kind: 'ok',
+              text: interpolate(t.form.scanSuccess, { format: 'OCR' }),
+            });
+          }
+        }
+      } else if (!decoded) {
+        setScanNotice({ kind: 'err', text: t.form.imageDecodeError });
+      }
     } catch {
       setScanNotice({ kind: 'err', text: t.form.imageDecodeError });
     } finally {
-      URL.revokeObjectURL(url);
       setDecodingImage(false);
     }
   };
