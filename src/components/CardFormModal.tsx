@@ -633,7 +633,7 @@ export function CardFormModal({
                           value={notes}
                           onChange={(e) => setNotes(e.target.value)}
                           placeholder={t.form.notesPlaceholder}
-                          className="min-h-11 w-full rounded-xl border border-zinc-300 bg-white px-3.5 text-sm text-zinc-900 outline-none focus:border-[#007aff] dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"
+                          className="min-h-11 w-full rounded-xl border border-zinc-300 bg-white px-3.5 text-base text-zinc-900 outline-none focus:border-[#007aff] dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"
                         />
                       </div>
 
@@ -650,7 +650,7 @@ export function CardFormModal({
                           onChange={(e) =>
                             setFormatOverride(e.target.value as BarcodeFormat | 'auto')
                           }
-                          className="min-h-11 w-full rounded-xl border border-zinc-300 bg-white px-3.5 text-sm text-zinc-900 outline-none focus:border-[#007aff] dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"
+                          className="min-h-11 w-full rounded-xl border border-zinc-300 bg-white px-3.5 text-base text-zinc-900 outline-none focus:border-[#007aff] dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"
                         >
                           <option value="auto">{t.form.formatAuto}</option>
                           {BARCODE_FORMATS.map((f) => (

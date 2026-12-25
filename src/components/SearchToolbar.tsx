@@ -38,7 +38,7 @@ export function SearchToolbar({
           onChange={(e) => onQueryChange(e.target.value)}
           placeholder={t.home.searchPlaceholder}
           aria-label={t.home.searchPlaceholder}
-          className="min-h-11 w-full rounded-full border-0 bg-black/[0.06] pr-9 pl-10 text-[15px] text-black outline-none transition placeholder:text-zinc-500 focus:bg-white focus:ring-2 focus:ring-[#007aff]/35 dark:bg-[#1c1c1e] dark:text-white dark:placeholder:text-zinc-500 dark:focus:bg-[#2c2c2e] dark:focus:ring-[#0a84ff]/40"
+          className="min-h-11 w-full rounded-full border-0 bg-black/[0.06] pr-9 pl-10 text-base text-black outline-none transition placeholder:text-zinc-500 focus:bg-white focus:ring-2 focus:ring-[#007aff]/35 dark:bg-[#1c1c1e] dark:text-white dark:placeholder:text-zinc-500 dark:focus:bg-[#2c2c2e] dark:focus:ring-[#0a84ff]/40"
         />
         {query && (
           <button

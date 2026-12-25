@@ -38,7 +38,7 @@ export function StoreTemplatesPicker({
           onChange={(e) => onQueryChange(e.target.value)}
           placeholder={t.form.templatesSearch}
           aria-label={t.form.templatesSearch}
-          className="h-8 w-36 rounded-full border border-zinc-200 bg-white px-3 text-xs text-zinc-900 outline-none focus:border-[#007aff] dark:border-zinc-700 dark:bg-[#2c2c2e] dark:text-zinc-100"
+          className="h-9 w-40 rounded-full border border-zinc-200 bg-white px-3 text-base text-zinc-900 outline-none focus:border-[#007aff] dark:border-zinc-700 dark:bg-[#2c2c2e] dark:text-zinc-100 sm:h-8 sm:w-36 sm:text-xs"
         />
       </div>
       <div className="flex gap-2 overflow-x-auto pb-1">

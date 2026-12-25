@@ -64,7 +64,7 @@ export function CardTagsPicker({
             }
           }}
           placeholder={t.form.customTagPlaceholder}
-          className="min-h-10 flex-1 rounded-xl border border-zinc-300 bg-white px-3 text-sm text-zinc-900 outline-none focus:border-[#007aff] dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"
+          className="min-h-10 flex-1 rounded-xl border border-zinc-300 bg-white px-3 text-base text-zinc-900 outline-none focus:border-[#007aff] dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"
         />
         <button
           type="button"
