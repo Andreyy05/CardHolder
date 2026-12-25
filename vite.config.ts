@@ -75,7 +75,6 @@ export default defineConfig({
           'vendor-react': ['react', 'react-dom'],
           'vendor-motion': ['framer-motion'],
           'vendor-dexie': ['dexie', 'dexie-react-hooks'],
-          'vendor-bwip': ['bwip-js/browser'],
         },
       },
     },
