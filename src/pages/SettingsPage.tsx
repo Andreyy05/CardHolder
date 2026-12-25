@@ -2,13 +2,15 @@ import { BackupSettingsCard } from '../components/BackupSettingsCard';
 import { LanguageSegmentedControl } from '../components/LanguageSegmentedControl';
 import { LocationSettingsCard } from '../components/LocationSettingsCard';
 import { PrivacyNotice } from '../components/PrivacyNotice';
+import { StorageUsageCard } from '../components/StorageUsageCard';
 import { ThemeSegmentedControl } from '../components/ThemeSegmentedControl';
-import type { PersistStatus } from '../db';
+import type { Card, PersistStatus } from '../db';
 import type { LocationStatus } from '../hooks/useNearbyCards';
 import type { ThemePreference } from '../hooks/useTheme';
 import { useI18n } from '../i18n';
 
 interface SettingsPageProps {
+  cards: Card[];
   theme: ThemePreference;
   onSetTheme: (theme: ThemePreference) => void;
   persistStatus: PersistStatus;
@@ -16,6 +18,7 @@ interface SettingsPageProps {
   cardCount: number;
   onExportBackup: () => void;
   onImportBackup: () => void;
+  onOcrCleared: () => void;
   locationEnabled: boolean;
   locationStatus: LocationStatus;
   savedPlacesCount: number;
@@ -24,6 +27,7 @@ interface SettingsPageProps {
 }
 
 export function SettingsPage({
+  cards,
   theme,
   onSetTheme,
   persistStatus,
@@ -31,6 +35,7 @@ export function SettingsPage({
   cardCount,
   onExportBackup,
   onImportBackup,
+  onOcrCleared,
   locationEnabled,
   locationStatus,
   savedPlacesCount,
@@ -64,6 +69,7 @@ export function SettingsPage({
           onExportBackup={onExportBackup}
           onImportBackup={onImportBackup}
         />
+        <StorageUsageCard cards={cards} onOcrCleared={onOcrCleared} />
         <PrivacyNotice />
       </div>
     </div>

@@ -270,6 +270,7 @@ export function App() {
           />
         ) : (
           <SettingsPage
+            cards={loadedCards}
             theme={theme}
             onSetTheme={setTheme}
             persistStatus={persistStatus}
@@ -277,6 +278,7 @@ export function App() {
             cardCount={loadedCards.length}
             onExportBackup={handleExportBackup}
             onImportBackup={handleTriggerImport}
+            onOcrCleared={() => showToast(t.settings.storageOcrCleared)}
             locationEnabled={nearby.enabled}
             locationStatus={nearby.status}
             savedPlacesCount={nearby.savedPlacesCount}
