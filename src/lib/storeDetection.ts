@@ -36,9 +36,16 @@ export function detectStoreFromText(value: string): StoreTemplate | undefined {
   if (/^[\d\s]+$/.test(normalized)) return undefined;
 
   const padded = ` ${normalized} `;
+  const compact = normalized.replace(/\s+/g, '');
 
   for (const [id, keywords] of Object.entries(STORE_KEYWORDS)) {
-    if (keywords.some((kw) => padded.includes(` ${kw} `))) {
+    const matched = keywords.some((kw) => {
+      if (padded.includes(` ${kw} `)) return true;
+      // Pro 1D čárové kódy typu "IKEA123456" nebo "DRMAX98765" povolíme shodu na začátku kódu.
+      const compactKw = kw.replace(/\s+/g, '');
+      return compactKw.length >= 4 && compact.startsWith(compactKw);
+    });
+    if (matched) {
       return CZECH_STORE_TEMPLATES.find((tpl) => tpl.id === id);
     }
   }
