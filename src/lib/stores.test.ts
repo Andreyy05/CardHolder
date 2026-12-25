@@ -7,8 +7,8 @@ import {
 } from './stores';
 
 describe('Czech store templates & smart matching', () => {
-  it('contains 80+ store templates with unique IDs and valid category tags', () => {
-    expect(CZECH_STORE_TEMPLATES.length).toBeGreaterThanOrEqual(80);
+  it('contains 160+ store templates with unique IDs and valid category tags', () => {
+    expect(CZECH_STORE_TEMPLATES.length).toBeGreaterThanOrEqual(160);
     const ids = new Set(CZECH_STORE_TEMPLATES.map((s) => s.id));
     expect(ids.size).toBe(CZECH_STORE_TEMPLATES.length);
     expect(PRESET_TAGS_CS.length).toBe(PRESET_TAGS_EN.length);
