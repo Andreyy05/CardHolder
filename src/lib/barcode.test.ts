@@ -104,6 +104,10 @@ describe('validateBarcodeValue', () => {
       valid: true,
       normalized: 'DM-998877',
     });
+    expect(validateBarcodeValue('CD-INKARTA-123456', 'aztec')).toEqual({
+      valid: true,
+      normalized: 'CD-INKARTA-123456',
+    });
     expect(validateBarcodeValue('   ', 'qrcode')).toMatchObject({
       valid: false,
       errorCode: 'empty',
@@ -119,11 +123,13 @@ describe('formatCardNumberDisplay & mapZxingFormat', () => {
   });
 
   it('maps ZXing and BarcodeDetector format codes accurately', () => {
+    expect(mapZxingFormat(0)).toBe('aztec');
     expect(mapZxingFormat(7)).toBe('ean13');
     expect(mapZxingFormat(11)).toBe('qrcode');
     expect(mapZxingFormat(14)).toBe('upca');
     expect(mapZxingFormat(999)).toBe('code128');
 
+    expect(mapDetectorFormat('aztec')).toBe('aztec');
     expect(mapDetectorFormat('ean_13')).toBe('ean13');
     expect(mapDetectorFormat('qr_code')).toBe('qrcode');
     expect(mapDetectorFormat('data_matrix')).toBe('datamatrix');
@@ -136,6 +142,7 @@ describe('formatCardNumberDisplay & mapZxingFormat', () => {
     expect(detectBarcodeFormat('999888777666555')).toBe('code128');
     expect(detectBarcodeFormat('https://lidl.cz/card/123')).toBe('qrcode');
     expect(detectBarcodeFormat('123456', 'qrcode')).toBe('qrcode');
+    expect(detectBarcodeFormat('123456', 'aztec')).toBe('aztec');
     expect(detectBarcodeFormat('')).toBe('none');
   });
 });
