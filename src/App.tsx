@@ -4,6 +4,7 @@ import { AnimatePresence } from 'framer-motion';
 import {
   addCard,
   clearAllCardLocations,
+  clearCardLocations,
   db,
   deleteCard,
   getMetaValue,
@@ -174,6 +175,22 @@ export function App() {
     showToast(t.settings.locationCleared);
   }, [showToast, t]);
 
+  const handlePinCardLocation = useCallback(
+    async (id: string) => {
+      const ok = await rememberCardHere(id, true);
+      showToast(ok ? t.detail.locationPinned : t.settings.locationUnavailable);
+    },
+    [rememberCardHere, showToast, t]
+  );
+
+  const handleClearSingleCardLocations = useCallback(
+    async (id: string) => {
+      await clearCardLocations(id);
+      showToast(t.detail.locationCleared);
+    },
+    [showToast, t]
+  );
+
   const handleExportBackup = useCallback(async () => {
     if (loadedCards.length === 0) return;
     const outcome = await exportBackupFile(loadedCards, `${t.appName} – záloha`);
@@ -268,11 +285,14 @@ export function App() {
           <CardDetailPage
             key={selectedCard.id}
             card={selectedCard}
+            locationEnabled={nearby.enabled}
             onBack={() => setSelectedCardId(null)}
             onEdit={handleOpenEdit}
             onDelete={handleDeleteCard}
             onToggleFavorite={handleToggleFavorite}
             onMarkUsed={handleMarkUsed}
+            onPinLocation={handlePinCardLocation}
+            onClearLocations={handleClearSingleCardLocations}
           />
         )}
       </AnimatePresence>
