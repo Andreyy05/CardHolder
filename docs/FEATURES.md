@@ -13,7 +13,8 @@ Aplikace **Kartičky** je navržena tak, aby odbavení u pokladny trvalo méně 
 
 - **Rychlý sken podržením `+`**: Dlouhým podržením středového tlačítka `+` v plovoucím spodním ostrůvku se rovnou spustí kamera skeneru.
 - **Hardwarový `BarcodeDetector` + Baterka (`torch`)**: Skener prioritně využívá nativní hardwarové API prohlížeče s automatickým fallbackem na `@zxing/browser` a nabízí přisvícení bleskem pro skenování lesklých plastových kartiček v šeru.
-- **Automatická detekce formátu i obchodu**: Typ kódu (EAN-13, EAN-8, UPC-A, QR, Code 128…) se rozpozná automaticky při skenu i psaní čísla. Při psaní názvu obchodu (i bez diakritiky, např. `bata`, `zabka`, `drmax`) aplikace sama nabídne odpovídající barvu a štítek z 82 českých obchodů.
+- **Automatická detekce formátu i obchodu**: Typ kódu (EAN-13, EAN-8, UPC-A, QR, Aztec, Code 128…) se rozpozná automaticky při skenu i psaní čísla. Při skenování QR/Aztec kódu nebo alfanumerického čárového kódu aplikace sama pozná všech 82 českých obchodů (i bez diakritiky nebo podle prefixu uložených karet).
+- **Doporučování podle polohy (100% offline)**: Při otevření nebo přidání karty v obchodě si aplikace zapamatuje polohu prodejny přímo v telefonu a příště v okolí (150 m) ukáže kartu nahoře v sekci *Poblíž vás* — s možností připnout nebo smazat místa u každé karty v detailu.
 
 ## 3. Organizace při větším počtu karet
 
