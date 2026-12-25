@@ -188,6 +188,11 @@ export async function rememberCardLocation(
   });
 }
 
+/** Smaže všechna zapamatovaná místa u jedné konkrétní karty. */
+export async function clearCardLocations(id: string): Promise<void> {
+  await db.cards.update(id, { locations: undefined });
+}
+
 /** Smaže všechna zapamatovaná místa u všech karet. */
 export async function clearAllCardLocations(): Promise<void> {
   await db.transaction('rw', db.cards, async () => {
