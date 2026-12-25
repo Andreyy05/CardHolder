@@ -16,6 +16,7 @@ Uživatel nemusí formát vybírat ručně — aplikace jej určí ze skeneru ne
 | **QR kód** | Libovolný UTF-8 text nebo URL (automaticky při zadání URL nebo dlouhého textu) |
 | **PDF417** | 2D řádkový kód |
 | **Data Matrix** | 2D maticový kód |
+| **Aztec** | 2D maticový kód (např. ČD In Karta, jízdenky) |
 | **Bez kódu** | Karty bez čárového kódu (pouze členské číslo a/nebo fotky líc–rub) |
 
 ## Hardwarové skenování a přisvícení (Baterka)
