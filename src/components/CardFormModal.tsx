@@ -281,7 +281,9 @@ export function CardFormModal({
       // přečteme text na obrázku pomocí offline OCR a zkusíme poznat obchod i číslo z textu.
       if ((!decoded || !storeMatched) && !initialCard) {
         setScanNotice({ kind: 'ok', text: t.form.recognizingStore });
-        const ocrText = await recognizeScreenshotText(canvas).catch(() => '');
+        const ocrText = await recognizeScreenshotText(canvas, (firstText) =>
+          Boolean(detectStoreFromScreenshotText(firstText))
+        ).catch(() => '');
         const ocrStore = !name.trim() && ocrText ? detectStoreFromScreenshotText(ocrText) : undefined;
         const ocrNumber = !decoded && ocrText ? extractCardNumberFromText(ocrText) : undefined;
 

@@ -9,6 +9,15 @@ describe('detectStoreFromScreenshotText', () => {
     expect(detectStoreFromScreenshotText('Klarna\nROSSMANN CLUB\n1234 5678 9012')?.id).toBe('rossmann');
     expect(detectStoreFromScreenshotText('Klarna\nDr.Max\nKarta')?.id).toBe('drmax');
     expect(detectStoreFromScreenshotText('Klarna\nBaťa Klub\n2201234567')?.id).toBe('bata');
+    expect(detectStoreFromScreenshotText('Klarna\nTchibo\n4001234567890')?.id).toBe('tchibo');
+    expect(detectStoreFromScreenshotText('Klarna\nBANDI\n1234567890123')?.id).toBe('bandi');
+    expect(detectStoreFromScreenshotText('Klarna\nBestDrive\n987654321')?.id).toBe('bestdrive');
+  });
+
+  it('tolerates minor OCR misreads on stylized store headers', () => {
+    expect(detectStoreFromScreenshotText('Tchlbo\nCard')?.id).toBe('tchibo');
+    expect(detectStoreFromScreenshotText('BAND1\nVamos')?.id).toBe('bandi');
+    expect(detectStoreFromScreenshotText('BestOrive\nServis')?.id).toBe('bestdrive');
   });
 
   it('prefers full template names over loose keywords', () => {

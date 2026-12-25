@@ -19,6 +19,7 @@ function normalize(value: string): string {
 interface OcrCandidate {
   template: StoreTemplate;
   phrase: string;
+  compact: string;
   /** Celý název šablony je spolehlivější než samotné klíčové slovo. */
   isFullName: boolean;
 }
@@ -27,13 +28,15 @@ function buildCandidates(): OcrCandidate[] {
   const list: OcrCandidate[] = [];
   for (const template of CZECH_STORE_TEMPLATES) {
     const fullName = normalize(template.name);
-    if (fullName.replace(/\s+/g, '').length >= 3 && !IGNORED_WORDS.has(fullName)) {
-      list.push({ template, phrase: fullName, isFullName: true });
+    const fullCompact = fullName.replace(/\s+/g, '');
+    if (fullCompact.length >= 3 && !IGNORED_WORDS.has(fullName)) {
+      list.push({ template, phrase: fullName, compact: fullCompact, isFullName: true });
     }
     for (const keyword of STORE_KEYWORDS[template.id] ?? []) {
+      const compact = keyword.replace(/\s+/g, '');
       // Krátká slova (např. „c a“, „dm“) jsou v OCR textu příliš nejednoznačná.
-      if (keyword.replace(/\s+/g, '').length < 3 || IGNORED_WORDS.has(keyword)) continue;
-      list.push({ template, phrase: keyword, isFullName: false });
+      if (compact.length < 3 || IGNORED_WORDS.has(keyword)) continue;
+      list.push({ template, phrase: keyword, compact, isFullName: false });
     }
   }
   return list;
@@ -41,13 +44,39 @@ function buildCandidates(): OcrCandidate[] {
 
 const OCR_CANDIDATES = buildCandidates();
 
+/** Rychlá kontrola, zda se dva řetězce liší nejvýše v 1 znaku (OCR překlep typu Tchlbo/Tchib0). */
+function hasAtMostOneEdit(a: string, b: string): boolean {
+  if (Math.abs(a.length - b.length) > 1) return false;
+  let i = 0;
+  let j = 0;
+  let edits = 0;
+  while (i < a.length && j < b.length) {
+    if (a[i] === b[j]) {
+      i++;
+      j++;
+    } else {
+      edits++;
+      if (edits > 1) return false;
+      if (a.length > b.length) i++;
+      else if (b.length > a.length) j++;
+      else {
+        i++;
+        j++;
+      }
+    }
+  }
+  return edits + (a.length - i) + (b.length - j) <= 1;
+}
+
 /**
  * Najde obchod v textu přečteném ze screenshotu (např. název karty v aplikaci Klarna).
- * Přednost má shoda celého názvu šablony, pak nejdřívější výskyt v textu (nadpis bývá nahoře).
+ * Přednost má přesná shoda celého názvu šablony, pak nejdřívější výskyt v textu,
+ * a jako záloha 1-znaková tolerance překlepů OCR pro delší názvy (≥ 5 znaků).
  */
 export function detectStoreFromScreenshotText(text: string): StoreTemplate | undefined {
-  const padded = ` ${normalize(text)} `;
-  if (padded.trim().length < 3) return undefined;
+  const normalized = normalize(text);
+  const padded = ` ${normalized} `;
+  if (normalized.length < 3) return undefined;
 
   let best: { candidate: OcrCandidate; index: number } | undefined;
   for (const candidate of OCR_CANDIDATES) {
@@ -61,7 +90,21 @@ export function detectStoreFromScreenshotText(text: string): StoreTemplate | und
       best = { candidate, index };
     }
   }
-  return best?.candidate.template;
+  if (best) return best.candidate.template;
+
+  // Fuzzy záloha pro drobné OCR překlepy v logotypech (Tchib0, BAND1, BestOrive…)
+  const words = normalized.split(' ').filter((w) => w.length >= 5 && !IGNORED_WORDS.has(w));
+  const joinedPairs = words.slice(0, -1).map((w, idx) => `${w}${words[idx + 1]}`);
+  const tokens = [...words, ...joinedPairs];
+
+  for (const token of tokens) {
+    const match = OCR_CANDIDATES.find(
+      (c) => c.compact.length >= 5 && hasAtMostOneEdit(token, c.compact)
+    );
+    if (match) return match.template;
+  }
+
+  return undefined;
 }
 
 /**
