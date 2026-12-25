@@ -12,7 +12,8 @@ Aplikace se poté spouští v celoobrazovkovém standalone režimu s OLED `#0000
 
 - **Stažení karty či formuláře dolů**: Detail karty i spodní sheet zavřete přirozeným potažením prstem shora dolů.
 - **Klepnutí na čárový kód**: Zvětší kód na celý bílý displej (u 1D kódů otočený o 90° na šířku).
-- **Podržení tlačítka `+`**: Dlouhý stisk středového `+` v dolním ostrůvku okamžitě otevře kameru skeneru.
+- **Podržení tlačítka `+`**: Dlouhý stisk středového `+` v dolním ostrůvku okamžitě otevře kameru skeneru (stejně jako PWA zkratka *Naskenovat kartu* přes `/?action=scan`).
+- **Připnutí prodejny u karty**: V detailu karty lze ručně připnout aktuální polohu nebo zapomenout místa jen pro vybranou kartu.
 - **Podržení kartičky v seznamu**: Otevře iOS kontextové menu (*Oblíbené, Sdílet kartu, Upravit, Smazat*).
 
 ## Ochrana dat proti promazání v Safari (iOS)
