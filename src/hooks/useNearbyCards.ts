@@ -94,18 +94,20 @@ export function useNearbyCards(cards: Card[] | undefined) {
     }
   }, []);
 
-  /** Zapamatuje si prodejnu, kde uživatel kartu právě otevřel. */
+  /** Zapamatuje si prodejnu, kde uživatel kartu právě otevřel nebo přidal. */
   const rememberCardHere = useCallback(
-    async (cardId: string) => {
-      if (!enabled) return;
+    async (cardId: string, force = false): Promise<boolean> => {
+      if (!enabled) return false;
       try {
-        const pos = await getCurrentPosition({ maximumAge: 30_000 });
+        const pos = await getCurrentPosition({ maximumAge: force ? 0 : 30_000 });
         const point = toPoint(pos);
         setPosition(point);
-        if (pos.coords.accuracy > MAX_ACCURACY_TO_REMEMBER_METERS) return;
+        if (!force && pos.coords.accuracy > MAX_ACCURACY_TO_REMEMBER_METERS) return false;
         await rememberCardLocation(cardId, (existing) => mergeCardLocation(existing, point));
+        return true;
       } catch {
         // Bez polohy kartu prostě nezapamatujeme.
+        return false;
       }
     },
     [enabled]
