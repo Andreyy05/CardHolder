@@ -20,6 +20,7 @@ import { interpolate, useI18n } from '../i18n';
 import type { DetailViewTab } from '../types/card';
 import { BarcodeCanvas } from '../components/BarcodeCanvas';
 import { BrightnessTipCard } from '../components/BrightnessTipCard';
+import { CardLocationBar } from '../components/CardLocationBar';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { FullscreenBarcodeModal } from '../components/FullscreenBarcodeModal';
 import { PhotoLightboxModal } from '../components/PhotoLightboxModal';
@@ -28,20 +29,26 @@ import { WalletPassHeader } from '../components/WalletPassHeader';
 
 interface CardDetailPageProps {
   card: Card;
+  locationEnabled: boolean;
   onBack: () => void;
   onEdit: (card: Card) => void;
   onDelete: (id: string) => Promise<void>;
   onToggleFavorite: (id: string) => void;
   onMarkUsed: (id: string) => void;
+  onPinLocation: (id: string) => Promise<void>;
+  onClearLocations: (id: string) => Promise<void>;
 }
 
 export function CardDetailPage({
   card,
+  locationEnabled,
   onBack,
   onEdit,
   onDelete,
   onToggleFavorite,
   onMarkUsed,
+  onPinLocation,
+  onClearLocations,
 }: CardDetailPageProps) {
   const { t } = useI18n();
   const dragControls = useDragControls();
@@ -51,6 +58,7 @@ export function CardDetailPage({
   const [shareOpen, setShareOpen] = useState(false);
   const [fullscreenCode, setFullscreenCode] = useState(false);
   const [zoomPhotoUrl, setZoomPhotoUrl] = useState<string | null>(null);
+  const [pinningLocation, setPinningLocation] = useState(false);
 
   const frontUrl = useObjectUrl(card.frontImage);
   const backUrl = useObjectUrl(card.backImage);
@@ -343,6 +351,17 @@ export function CardDetailPage({
                 <p className="mt-0.5 text-sm text-zinc-700 dark:text-zinc-300">{card.notes}</p>
               </div>
             )}
+
+            <CardLocationBar
+              locationCount={card.locations?.length ?? 0}
+              locationEnabled={locationEnabled}
+              pinning={pinningLocation}
+              onPinHere={() => {
+                setPinningLocation(true);
+                void onPinLocation(card.id).finally(() => setPinningLocation(false));
+              }}
+              onForget={() => void onClearLocations(card.id)}
+            />
           </article>
 
           <BrightnessTipCard wakeLocked={wakeLocked} />
