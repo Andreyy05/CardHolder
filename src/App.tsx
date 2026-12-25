@@ -25,6 +25,7 @@ import {
   parseBackupJson,
   readBackupMetaFromLocalStorage,
 } from './lib/backup';
+import { preloadBarcodeRenderer } from './lib/barcode';
 import { extractSharedCardFromSearch, type SharedCardData } from './lib/shareCard';
 import { useInstallPrompt } from './hooks/useInstallPrompt';
 import { useNearbyCards } from './hooks/useNearbyCards';
@@ -103,7 +104,7 @@ export function App() {
 
     // Přednačtení generátoru kódů na pozadí, aby první otevření karty bylo okamžité.
     const idleTimer = window.setTimeout(() => {
-      void import('bwip-js/browser');
+      preloadBarcodeRenderer();
     }, 800);
     return () => window.clearTimeout(idleTimer);
   }, []);

@@ -209,6 +209,36 @@ export function formatCardNumberDisplay(number: string, format: BarcodeFormat): 
   return clean;
 }
 
+async function loadBwipEncoders() {
+  return import('bwip-js/browser').then(
+    ({
+      azteccode,
+      code128,
+      code39,
+      datamatrix,
+      ean13,
+      ean8,
+      pdf417,
+      qrcode,
+      upca,
+    }) => ({
+      ean13,
+      ean8,
+      upca,
+      code128,
+      code39,
+      qrcode,
+      pdf417,
+      datamatrix,
+      aztec: azteccode,
+    })
+  );
+}
+
+export function preloadBarcodeRenderer(): void {
+  void loadBwipEncoders();
+}
+
 export async function renderBarcodeToCanvas(
   canvas: HTMLCanvasElement,
   value: string,
@@ -222,17 +252,7 @@ export async function renderBarcodeToCanvas(
     throw new Error(check.errorCode ?? 'Invalid barcode value');
   }
 
-  const {
-    azteccode,
-    code128,
-    code39,
-    datamatrix,
-    ean13,
-    ean8,
-    pdf417,
-    qrcode,
-    upca,
-  } = await import('bwip-js/browser');
+  const encoders = await loadBwipEncoders();
 
   const is2D = isSquareBarcode(format);
   const bcid = format === 'aztec' ? 'azteccode' : format;
@@ -249,18 +269,6 @@ export async function renderBarcodeToCanvas(
   if (!is2D && format !== 'pdf417') {
     options.height = 24;
   }
-
-  const encoders = {
-    ean13,
-    ean8,
-    upca,
-    code128,
-    code39,
-    qrcode,
-    pdf417,
-    datamatrix,
-    aztec: azteccode,
-  } as const;
 
   encoders[format](canvas, options);
 }
