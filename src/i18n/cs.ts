@@ -74,6 +74,8 @@ export const cs = {
     scanCamera: 'Naskenovat kamerou',
     uploadImage: 'Nahrát obrázek',
     decodingImage: 'Hledám kód na obrázku…',
+    recognizingStore: 'Rozpoznávám obchod ze screenshotu…',
+    ocrPartialSuccess: 'Obchod rozpoznán ze screenshotu ({name})',
     imageDecodeError: 'Na obrázku se nepodařilo najít žádný čárový ani QR kód.',
     scanSuccess: 'Kód byl načten ({format})',
     storeDetected: 'Kód načten ({format}) · rozpoznán obchod {name}',

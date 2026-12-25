@@ -76,6 +76,8 @@ export const en: Translations = {
     scanCamera: 'Scan with camera',
     uploadImage: 'Upload image',
     decodingImage: 'Looking for a code in the image…',
+    recognizingStore: 'Recognizing store from screenshot…',
+    ocrPartialSuccess: 'Store recognized from screenshot ({name})',
     imageDecodeError: 'No barcode or QR code was found in that image.',
     scanSuccess: 'Code scanned ({format})',
     storeDetected: 'Code scanned ({format}) · detected store {name}',
