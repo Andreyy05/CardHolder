@@ -214,15 +214,30 @@ export async function renderBarcodeToCanvas(
   value: string,
   format: BarcodeFormat
 ): Promise<void> {
+  if (format === 'none') {
+    throw new Error('Cannot render barcode for format "none"');
+  }
   const check = validateBarcodeValue(value, format);
   if (!check.valid) {
     throw new Error(check.errorCode ?? 'Invalid barcode value');
   }
 
-  const { default: bwipjs } = await import('bwip-js/browser');
+  const {
+    azteccode,
+    code128,
+    code39,
+    datamatrix,
+    ean13,
+    ean8,
+    pdf417,
+    qrcode,
+    upca,
+  } = await import('bwip-js/browser');
+
   const is2D = isSquareBarcode(format);
-  const options: Parameters<typeof bwipjs.toCanvas>[1] = {
-    bcid: format,
+  const bcid = format === 'aztec' ? 'azteccode' : format;
+  const options: import('bwip-js/browser').RenderOptions = {
+    bcid,
     text: check.normalized,
     scale: is2D ? 6 : 4,
     includetext: false,
@@ -235,7 +250,19 @@ export async function renderBarcodeToCanvas(
     options.height = 24;
   }
 
-  bwipjs.toCanvas(canvas, options);
+  const encoders = {
+    ean13,
+    ean8,
+    upca,
+    code128,
+    code39,
+    qrcode,
+    pdf417,
+    datamatrix,
+    aztec: azteccode,
+  } as const;
+
+  encoders[format](canvas, options);
 }
 
 /**
