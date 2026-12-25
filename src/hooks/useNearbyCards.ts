@@ -34,6 +34,54 @@ function isPermissionDenied(err: unknown): boolean {
   return Boolean(err && typeof err === 'object' && (err as GeolocationPositionError).code === 1);
 }
 
+export type RememberLocationResult = 'saved' | 'denied' | 'unavailable';
+
+export interface RememberLocationDeps {
+  enabled: boolean;
+  force: boolean;
+  cardId: string;
+  fetchPosition: (options?: PositionOptions) => Promise<GeolocationPosition>;
+  saveLocation: (
+    id: string,
+    merge: (existing: Parameters<typeof mergeCardLocation>[0]) => ReturnType<typeof mergeCardLocation>
+  ) => Promise<void>;
+  onPoint: (point: GeoPoint) => void;
+  onAutoEnable: () => void;
+  onDenied: () => void;
+}
+
+export async function executeRememberCardLocation({
+  enabled,
+  force,
+  cardId,
+  fetchPosition,
+  saveLocation,
+  onPoint,
+  onAutoEnable,
+  onDenied,
+}: RememberLocationDeps): Promise<RememberLocationResult> {
+  if (!force && !enabled) return 'unavailable';
+  try {
+    const pos = await fetchPosition({ maximumAge: force ? 0 : 30_000 });
+    const point = toPoint(pos);
+    onPoint(point);
+    if (force && !enabled) {
+      onAutoEnable();
+    }
+    if (!force && pos.coords.accuracy > MAX_ACCURACY_TO_REMEMBER_METERS) {
+      return 'unavailable';
+    }
+    await saveLocation(cardId, (existing) => mergeCardLocation(existing, point));
+    return 'saved';
+  } catch (err) {
+    if (force && isPermissionDenied(err)) {
+      onDenied();
+      return 'denied';
+    }
+    return 'unavailable';
+  }
+}
+
 /**
  * Doporučování kartiček podle polohy. Vše probíhá lokálně:
  * poloha se zjišťuje jen při otevřené aplikaci a ukládá se pouze ke kartám v IndexedDB.
@@ -96,30 +144,21 @@ export function useNearbyCards(cards: Card[] | undefined) {
 
   /** Zapamatuje si prodejnu, kde uživatel kartu právě otevřel nebo přidal. */
   const rememberCardHere = useCallback(
-    async (cardId: string, force = false): Promise<'saved' | 'denied' | 'unavailable'> => {
-      if (!force && !enabled) return 'unavailable';
-      try {
-        const pos = await getCurrentPosition({ maximumAge: force ? 0 : 30_000 });
-        const point = toPoint(pos);
-        setPosition(point);
-        if (force && !enabled) {
+    async (cardId: string, force = false): Promise<RememberLocationResult> =>
+      executeRememberCardLocation({
+        enabled,
+        force,
+        cardId,
+        fetchPosition: getCurrentPosition,
+        saveLocation: rememberCardLocation,
+        onPoint: setPosition,
+        onAutoEnable: () => {
           writeEnabled(true);
           setEnabledState(true);
           setStatus('ready');
-        }
-        if (!force && pos.coords.accuracy > MAX_ACCURACY_TO_REMEMBER_METERS) {
-          return 'unavailable';
-        }
-        await rememberCardLocation(cardId, (existing) => mergeCardLocation(existing, point));
-        return 'saved';
-      } catch (err) {
-        if (force && isPermissionDenied(err)) {
-          setStatus('denied');
-          return 'denied';
-        }
-        return 'unavailable';
-      }
-    },
+        },
+        onDenied: () => setStatus('denied'),
+      }),
     [enabled]
   );
 
