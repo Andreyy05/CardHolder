@@ -22,12 +22,13 @@ CardHolder/
 ├── src/
 │   ├── components/       # Modulární UI komponenty (Floating Island, WalletPassHeader,
 │   │                     #   FullscreenBarcodeModal, PhotoLightboxModal, CardContextMenu,
-│   │                     #   SearchToolbar, TagFilterBar, pickery formuláře i nastavení)
-│   ├── db/               # Dexie IndexedDB schéma (v1 -> v3), CRUD, storage.persist()
+│   │                     #   CardLocationBar, NearbyCardsSection, pickery formuláře i nastavení)
+│   ├── db/               # Dexie IndexedDB schéma (v1 -> v3), CRUD, poloha karet, storage.persist()
 │   ├── hooks/            # useWakeLock, useTheme, useInstallPrompt, useLongPress,
-│   │                     #   useObjectUrl, useViewMode (+ unit testy)
+│   │                     #   useNearbyCards, useObjectUrl, useViewMode (+ unit testy)
 │   ├── i18n/             # České (cs) a anglické (en) překlady + test parity klíčů
-│   ├── lib/              # barcode, backup, shareCard, stores, image, colors, haptics (+ testy)
+│   ├── lib/              # barcode, backup, shareCard, stores, storeDetection, storeKeywords,
+│   │                     #   geo, image, colors, haptics (+ testy)
 │   ├── pages/            # HomePage, CardDetailPage, SettingsPage
 │   └── types/            # Sdílené UI typy (SortMode, ViewMode, DetailViewTab)
 ├── CHANGELOG.md
