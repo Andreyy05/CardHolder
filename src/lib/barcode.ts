@@ -17,6 +17,7 @@ export const BARCODE_FORMATS: BarcodeFormatInfo[] = [
   { id: 'qrcode', label: 'QR kód', hint: 'Libovolný text nebo odkaz', is2D: true, isNumeric: false },
   { id: 'pdf417', label: 'PDF417', hint: '2D čárový kód', is2D: false, isNumeric: false },
   { id: 'datamatrix', label: 'Data Matrix', hint: '2D maticový kód', is2D: true, isNumeric: false },
+  { id: 'aztec', label: 'Aztec', hint: '2D kód (např. ČD In Karta)', is2D: true, isNumeric: false },
   { id: 'none', label: 'Bez kódu (jen foto / číslo)', hint: 'Razítkové či členské karty', is2D: false, isNumeric: false },
 ];
 
@@ -125,12 +126,13 @@ export function validateBarcodeValue(
     case 'qrcode':
     case 'pdf417':
     case 'datamatrix':
+    case 'aztec':
       return { valid: true, normalized: trimmed };
   }
 }
 
 export function isSquareBarcode(format: BarcodeFormat): boolean {
-  return format === 'qrcode' || format === 'datamatrix';
+  return format === 'qrcode' || format === 'datamatrix' || format === 'aztec';
 }
 
 /**
@@ -146,8 +148,13 @@ export function detectBarcodeFormat(
     return preferredFormat === 'none' ? 'none' : 'none';
   }
 
-  // Respect explicit 2D preference (e.g. Lidl Plus / Kaufland / Albert QR)
-  if (preferredFormat === 'qrcode' || preferredFormat === 'datamatrix' || preferredFormat === 'pdf417') {
+  // Respect explicit 2D preference (e.g. Lidl Plus / Kaufland / Albert QR, ČD Aztec)
+  if (
+    preferredFormat === 'qrcode' ||
+    preferredFormat === 'datamatrix' ||
+    preferredFormat === 'pdf417' ||
+    preferredFormat === 'aztec'
+  ) {
     return preferredFormat;
   }
 
