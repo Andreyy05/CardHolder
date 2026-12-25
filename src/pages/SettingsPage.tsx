@@ -1,10 +1,12 @@
 import { BackupSettingsCard } from '../components/BackupSettingsCard';
 import { LanguageSegmentedControl } from '../components/LanguageSegmentedControl';
 import { LocationSettingsCard } from '../components/LocationSettingsCard';
+import { PreferencesSettingsCard } from '../components/PreferencesSettingsCard';
 import { PrivacyNotice } from '../components/PrivacyNotice';
 import { StorageUsageCard } from '../components/StorageUsageCard';
 import { ThemeSegmentedControl } from '../components/ThemeSegmentedControl';
 import type { Card, PersistStatus } from '../db';
+import type { AppPreferences, GridColumns } from '../hooks/useAppPreferences';
 import type { LocationStatus } from '../hooks/useNearbyCards';
 import type { ThemePreference } from '../hooks/useTheme';
 import { useI18n } from '../i18n';
@@ -24,6 +26,11 @@ interface SettingsPageProps {
   savedPlacesCount: number;
   onSetLocationEnabled: (enabled: boolean) => void;
   onClearPlaces: () => void;
+  prefs: AppPreferences;
+  onSetAutoFullscreen: (value: boolean) => void;
+  onSetWakeLock: (value: boolean) => void;
+  onSetHaptics: (value: boolean) => void;
+  onSetGridColumns: (cols: GridColumns) => void;
 }
 
 export function SettingsPage({
@@ -41,6 +48,11 @@ export function SettingsPage({
   savedPlacesCount,
   onSetLocationEnabled,
   onClearPlaces,
+  prefs,
+  onSetAutoFullscreen,
+  onSetWakeLock,
+  onSetHaptics,
+  onSetGridColumns,
 }: SettingsPageProps) {
   const { t } = useI18n();
 
@@ -55,6 +67,13 @@ export function SettingsPage({
       <div className="space-y-6">
         <ThemeSegmentedControl theme={theme} onSetTheme={onSetTheme} />
         <LanguageSegmentedControl />
+        <PreferencesSettingsCard
+          prefs={prefs}
+          onSetAutoFullscreen={onSetAutoFullscreen}
+          onSetWakeLock={onSetWakeLock}
+          onSetHaptics={onSetHaptics}
+          onSetGridColumns={onSetGridColumns}
+        />
         <LocationSettingsCard
           enabled={locationEnabled}
           status={locationStatus}

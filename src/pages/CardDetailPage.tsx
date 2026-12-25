@@ -29,6 +29,8 @@ import { WalletPassHeader } from '../components/WalletPassHeader';
 
 interface CardDetailPageProps {
   card: Card;
+  autoFullscreen?: boolean;
+  wakeLockEnabled?: boolean;
   onBack: () => void;
   onEdit: (card: Card) => void;
   onDelete: (id: string) => Promise<void>;
@@ -40,6 +42,8 @@ interface CardDetailPageProps {
 
 export function CardDetailPage({
   card,
+  autoFullscreen = false,
+  wakeLockEnabled = true,
   onBack,
   onEdit,
   onDelete,
@@ -54,7 +58,9 @@ export function CardDetailPage({
   const [copied, setCopied] = useState(false);
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
-  const [fullscreenCode, setFullscreenCode] = useState(false);
+  const [fullscreenCode, setFullscreenCode] = useState(
+    () => autoFullscreen && card.format !== 'none'
+  );
   const [zoomPhotoUrl, setZoomPhotoUrl] = useState<string | null>(null);
   const [pinningLocation, setPinningLocation] = useState(false);
 
@@ -67,7 +73,7 @@ export function CardDetailPage({
     return 'code';
   });
 
-  const wakeLocked = useWakeLock(true);
+  const wakeLocked = useWakeLock(wakeLockEnabled);
 
   useEffect(() => {
     // Odložení zápisu použití po dokončení otevírací animace udrží plynulých 60/120 fps.

@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { AnimatePresence } from 'framer-motion';
 import type { Card } from '../db';
+import type { GridColumns } from '../hooks/useAppPreferences';
 import { useViewMode } from '../hooks/useViewMode';
 import type { BackupReminderState } from '../lib/backup';
 import type { NearbyCard } from '../lib/geo';
@@ -21,6 +22,7 @@ import { TagFilterBar } from '../components/TagFilterBar';
 interface HomePageProps {
   cards: Card[] | undefined;
   nearbyCards: NearbyCard[];
+  gridColumns: GridColumns;
   backupStatus: BackupReminderState;
   showSafariBanner: boolean;
   onDismissSafariBanner: () => void;
@@ -36,6 +38,7 @@ interface HomePageProps {
 export function HomePage({
   cards,
   nearbyCards,
+  gridColumns,
   backupStatus,
   showSafariBanner,
   onDismissSafariBanner,
@@ -132,7 +135,13 @@ export function HomePage({
     }
 
     return (
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+      <div
+        className={
+          gridColumns === 1
+            ? 'grid grid-cols-1 gap-3 sm:grid-cols-2'
+            : 'grid grid-cols-2 gap-3 sm:grid-cols-3'
+        }
+      >
         <AnimatePresence mode="popLayout">
           {list.map((card) => (
             <CardTile

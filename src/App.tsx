@@ -27,6 +27,7 @@ import {
 } from './lib/backup';
 import { preloadBarcodeRenderer } from './lib/barcode';
 import { extractSharedCardFromSearch, type SharedCardData } from './lib/shareCard';
+import { useAppPreferences } from './hooks/useAppPreferences';
 import { useInstallPrompt } from './hooks/useInstallPrompt';
 import { useNearbyCards } from './hooks/useNearbyCards';
 import { useTheme } from './hooks/useTheme';
@@ -43,6 +44,13 @@ export function App() {
   const { t } = useI18n();
   const { theme, setTheme } = useTheme();
   const { showSafariBanner, dismissSafariBanner } = useInstallPrompt();
+  const {
+    prefs,
+    setAutoFullscreen,
+    setWakeLockEnabled,
+    setHapticsEnabled,
+    setGridColumns,
+  } = useAppPreferences();
 
   const cards = useLiveQuery(() => db.cards.toArray(), []);
   const loadedCards = cards ?? [];
@@ -257,6 +265,7 @@ export function App() {
           <HomePage
             cards={cards}
             nearbyCards={nearby.nearbyCards}
+            gridColumns={prefs.gridColumns}
             backupStatus={backupStatus}
             showSafariBanner={showSafariBanner}
             onDismissSafariBanner={dismissSafariBanner}
@@ -284,6 +293,11 @@ export function App() {
             savedPlacesCount={nearby.savedPlacesCount}
             onSetLocationEnabled={(value) => void handleSetLocationEnabled(value)}
             onClearPlaces={() => void handleClearPlaces()}
+            prefs={prefs}
+            onSetAutoFullscreen={setAutoFullscreen}
+            onSetWakeLock={setWakeLockEnabled}
+            onSetHaptics={setHapticsEnabled}
+            onSetGridColumns={setGridColumns}
           />
         )}
       </main>
@@ -300,6 +314,8 @@ export function App() {
           <CardDetailPage
             key={selectedCard.id}
             card={selectedCard}
+            autoFullscreen={prefs.autoFullscreen}
+            wakeLockEnabled={prefs.wakeLockEnabled}
             onBack={() => setSelectedCardId(null)}
             onEdit={handleOpenEdit}
             onDelete={handleDeleteCard}
