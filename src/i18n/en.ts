@@ -61,6 +61,13 @@ export const en: Translations = {
     cancel: 'Cancel',
     confirmDelete: 'Delete',
     renderError: 'Could not render this code. Please check the number and format.',
+    locationCount: 'Remembered at {count} stores',
+    locationCountOne: 'Remembered at 1 store',
+    locationEmpty: 'No remembered places yet',
+    locationPinHere: 'Pin here',
+    locationPinned: 'Store location saved.',
+    locationForget: 'Forget',
+    locationCleared: 'Places for this card were deleted.',
   },
   form: {
     addTitle: 'New card',
