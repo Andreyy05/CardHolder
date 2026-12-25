@@ -119,7 +119,7 @@ export const CZECH_STORE_TEMPLATES: StoreTemplate[] = [
   { id: 'mol', name: 'MOL Move', color: '#15803d', format: 'qrcode', defaultTag: 'Tankování' },
   { id: 'shell', name: 'Shell ClubSmart', color: '#d97706', format: 'ean13', defaultTag: 'Tankování' },
   { id: 'omv', name: 'OMV MyStation', color: '#0369a1', format: 'qrcode', defaultTag: 'Tankování' },
-  { id: 'cd-inkarta', name: 'ČD In Karta', color: '#0284c7', format: 'qrcode', defaultTag: 'Ostatní' },
+  { id: 'cd-inkarta', name: 'ČD In Karta', color: '#0284c7', format: 'aztec', defaultTag: 'Ostatní' },
 
   // Jídlo, káva, knihy, zábava, mazlíčci
   { id: 'starbucks', name: 'Starbucks Rewards', color: '#166534', format: 'qrcode', defaultTag: 'Jídlo & Káva' },
