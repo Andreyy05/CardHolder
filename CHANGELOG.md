@@ -2,6 +2,17 @@
 
 Všechny podstatné změny projektu **Kartičky** jsou zdokumentovány v tomto souboru.
 
+## [1.4.0] - 2026-12-25
+
+### Přidáno
+- **Podpora formátu Aztec**: Přidáno vykreslování, validace i skenování Aztec kódů (výchozí pro *ČD In Karta*).
+- **Rozpoznávání obchodů pro 1D i 2D kódy**: Pokryto všech 82 českých obchodů (QR, Aztec i alfanumerické Code 128/39 prefixy + učení prefixů ze všech uložených karet).
+- **Doporučování podle polohy (100% offline)**: Zapamatování prodejny už při přidání karty i otevření v obchodě, sekce *Poblíž vás* a správa míst (`Připnout zde` / `Zapomenout`) přímo v detailu karty.
+- **PWA App Shortcut**: Rychlá akce *Naskenovat kartu* (`/?action=scan`) přímo z ikony aplikace.
+
+### Optimalizováno
+- **3× menší `bwip-js` bundle**: Tree-shaking jen 9 používaných enkodérů zmenšil chunk z 960 kB na ~303 kB a offline cache na 1367 KiB.
+
 ## [1.3.0] - 2026-12-24
 
 ### Přidáno
