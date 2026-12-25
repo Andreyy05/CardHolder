@@ -76,6 +76,7 @@ export const cs = {
     decodingImage: 'Hledám kód na obrázku…',
     recognizingStore: 'Rozpoznávám obchod ze screenshotu…',
     ocrPartialSuccess: 'Obchod rozpoznán ze screenshotu ({name})',
+    storeNotDetected: 'Kód načten ({format}), ale obchod se ze screenshotu nepodařilo rozpoznat. Vyberte ho prosím ručně.',
     imageDecodeError: 'Na obrázku se nepodařilo najít žádný čárový ani QR kód.',
     scanSuccess: 'Kód byl načten ({format})',
     storeDetected: 'Kód načten ({format}) · rozpoznán obchod {name}',

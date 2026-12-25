@@ -306,11 +306,16 @@ export function CardFormModal({
           });
         } else if (!decoded && ocrNumber) {
           setScanNotice({
-            kind: 'ok',
-            text: interpolate(t.form.scanSuccess, { format: 'OCR' }),
+            kind: 'err',
+            text: interpolate(t.form.storeNotDetected, { format: 'OCR' }),
           });
         } else if (!decoded) {
           setScanNotice({ kind: 'err', text: t.form.imageDecodeError });
+        } else if (fmtLabel && !name.trim() && !ocrStore) {
+          setScanNotice({
+            kind: 'err',
+            text: interpolate(t.form.storeNotDetected, { format: fmtLabel }),
+          });
         } else if (fmtLabel) {
           setScanNotice({
             kind: 'ok',
