@@ -13,10 +13,14 @@ Pokryté oblasti:
 - `src/lib/barcode.test.ts` — validace GS1 kontrolních číslic (EAN-13, EAN-8, UPC-A), automatické doplnění 12→13 / 7→8 / 11→12 číslic, Code 128, Code 39 a automatická detekce formátu.
 - `src/lib/backup.test.ts` — serializace a validace JSON záloh včetně Base64 fotek, štítků a počítadla `usageCount`.
 - `src/lib/shareCard.test.ts` — kódování a dekódování `KARTICKY1:` payloadu i sdílených URL odkazů (`/?import=KARTICKY1:...`).
-- `src/lib/stores.test.ts` — integrita 82 šablon českých obchodů a vyhledávání bez diakritiky.
+- `src/lib/stores.test.ts` — integrita 205 šablon obchodů a vyhledávání bez diakritiky.
+- `src/lib/storeDetection.test.ts` — rozpoznávání 1D/2D kódů a prefixů uložených karet.
+- `src/lib/screenshotText.test.ts` — rozpoznání obchodu a čísla z OCR textu screenshotů (včetně překlepů).
+- `src/lib/geo.test.ts` & `src/hooks/useNearbyCards.test.ts` — haversinův výpočet vzdálenosti, slučování míst a připnutí polohy na 1 klepnutí.
+- `src/lib/storageUsage.test.ts` — formátování bajtů a výpočet velikosti karet a fotek.
 - `src/lib/colors.test.ts` — výpočet kontrastního písma (WCAG relativní jas) a iniciál obchodu.
 - `src/lib/image.test.ts` — převod Base64 Data URL na binární `Blob`.
-- `src/lib/haptics.test.ts` — bezpečné volání Vibration API a fallback na iOS.
+- `src/lib/haptics.test.ts` — bezpečné volání Vibration API, fallback na iOS a respektování přepínače v Nastavení.
 - `src/i18n/i18n.test.ts` — 100% shoda klíčů mezi českou (`cs`) a anglickou (`en`) lokalizací a interpolace proměnných.
 - `src/hooks/useInstallPrompt.test.ts` — detekce iOS Safari mimo standalone PWA režim.
 
