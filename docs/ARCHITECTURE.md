@@ -11,24 +11,20 @@
 
 ```text
 CardHolder/
-├── public/               # PWA ikony, favicon.svg, apple-touch-icon.png
-├── docs/
-│   ├── ARCHITECTURE.md   # Architektura a modulární rozdělení
-│   ├── BARCODES.md       # Formáty kódů, BarcodeDetector + ZXing a sdílení
-│   ├── DEPLOYMENT.md     # Nasazení s HTTPS (Vercel, Netlify, GitHub Pages)
-│   ├── FEATURES.md       # Přehled pokladních funkcí a iOS gest
-│   ├── IOS_GUIDE.md      # Safari PWA instalace, gesta a ochrana dat
-│   └── TESTING.md        # Vitest sady a kontrolní seznam pro iPhone
+├── public/               # PWA ikony, favicon.svg, apple-touch-icon.png (a generované /ocr)
+├── scripts/              # copy-ocr-assets.mjs (příprava self-hosted /ocr souborů)
+├── docs/                 # Rozšířená dokumentace (FEATURES, BARCODES, IOS_GUIDE, DEPLOYMENT, TESTING, ARCHITECTURE)
 ├── src/
 │   ├── components/       # Modulární UI komponenty (Floating Island, WalletPassHeader,
 │   │                     #   FullscreenBarcodeModal, PhotoLightboxModal, CardContextMenu,
-│   │                     #   CardLocationBar, NearbyCardsSection, pickery formuláře i nastavení)
+│   │                     #   CardLocationBar, NearbyCardsSection, StorageUsageCard,
+│   │                     #   PreferencesSettingsCard, pickery formuláře i nastavení)
 │   ├── db/               # Dexie IndexedDB schéma (v1 -> v3), CRUD, poloha karet, storage.persist()
-│   ├── hooks/            # useWakeLock, useTheme, useInstallPrompt, useLongPress,
-│   │                     #   useNearbyCards, useObjectUrl, useViewMode (+ unit testy)
+│   ├── hooks/            # useAppPreferences, useWakeLock, useTheme, useInstallPrompt,
+│   │                     #   useLongPress, useNearbyCards, useObjectUrl, useViewMode (+ unit testy)
 │   ├── i18n/             # České (cs) a anglické (en) překlady + test parity klíčů
-│   ├── lib/              # barcode, backup, shareCard, stores, storeDetection, storeKeywords,
-│   │                     #   geo, image, colors, haptics (+ testy)
+│   ├── lib/              # barcode, imageScan, ocr, screenshotText, storeDetection, storeKeywords,
+│   │                     #   stores (205 obchodů), geo, storageUsage, backup, shareCard, image, colors, haptics (+ testy)
 │   ├── pages/            # HomePage, CardDetailPage, SettingsPage
 │   └── types/            # Sdílené UI typy (SortMode, ViewMode, DetailViewTab)
 ├── CHANGELOG.md
