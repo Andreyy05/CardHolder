@@ -70,123 +70,77 @@ Běžné aplikace na věrnostní karty bývají přeplněné reklamou, vyžaduj�
 
 ## 📊 Podporované čárové a 2D kódy
 
-Všechny kódy se validují před uložením a vykreslují lokálně na `<canvas>` přes `bwip-js/browser` na ostrém `#FFFFFF` podkladu s tichou zónou (*quiet zone*). Formát se detekuje **automaticky**.
+Všechny kódy se detekují automaticky, validují před uložením a vykreslují lokálně přes tree-shakovaný `bwip-js/browser` (~303 kB chunk).
 
-| Formát | Typ | Validace a automatické chování |
+| Formát | Typ | Validace a chování |
 | :--- | :---: | :--- |
-| **EAN-13** | 1D | 12 nebo 13 číslic — kontrola GS1 číslice (u 12 číslic ji automaticky dopočítá) |
+| **EAN-13** | 1D | 12 nebo 13 číslic — kontrola GS1 číslice (u 12 číslic ji automaticky doplní) |
 | **EAN-8** | 1D | 7 nebo 8 číslic — kontrola / automatický dopočet GS1 kontrolní číslice |
 | **UPC-A** | 1D | 11 nebo 12 číslic — kontrola / automatický dopočet kontrolní číslice |
-| **Code 128** | 1D | Tisknutelné ASCII znaky (`0x20–0x7E`), univerzální pro alfanumerická čísla karet |
+| **Code 128** | 1D | Tisknutelné ASCII znaky (`0x20–0x7E`), výchozí pro alfanumerická čísla |
 | **Code 39** | 1D | `A–Z`, `0–9`, mezera a `- . $ / + %` (automatický převod na velká písmena) |
 | **QR kód** | 2D | Libovolný UTF-8 řetězec, členské ID nebo URL |
-| **PDF417** | 2D | Vícerozměrný řádkový kód používaný na dopravních a členských průkazech |
-- **Data Matrix** | 2D | Kompaktní 2D maticový kód |
-| **Aztec** | 2D | 2D kód používaný např. na ČD In Kartě a jízdenkách |
-| **Bez kódu** | — | Karty pouze s členským číslem, poznámkou nebo fotkami přední a zadní strany |
+| **Aztec** | 2D | 2D maticový kód (např. *ČD In Karta*, jízdenky) |
+| **PDF417** | 2D | Vícerozměrný řádkový kód |
+| **Data Matrix** | 2D | Kompaktní 2D maticový kód |
+| **Bez kódu** | — | Karty pouze s členským číslem, poznámkou nebo fotkami líc–rub |
 
 ---
 
 ## 📱 Instalace na iPhone (Safari PWA)
 
-1. Otevřete nasazenou HTTPS adresu aplikace v prohlížeči **Safari** na iPhonu (v Androidu v **Chrome**).
-2. Klepněte na tlačítko **Sdílet** (čtvereček se šipkou nahoru) ve spodní liště Safari.
+1. Otevřete nasazenou HTTPS adresu v prohlížeči **Safari** na iPhonu (v Androidu v **Chrome**).
+2. Klepněte na ikonu **Sdílet** (čtvereček se šipkou nahoru) ve spodní liště Safari.
 3. Vyberte **Přidat na plochu** (*Add to Home Screen*) a potvrďte **Přidat**.
-4. Spusťte **Kartičky** přímo z ikony na ploše — aplikace poběží v nativním celoobrazovkovém režimu bez adresního řádku a 100% offline.
-
-> **Tip pro maximální bezpečí dat na iOS:** Po přidání prvních karet přejděte do **Nastavení → Exportovat zálohu (JSON)** a uložte soubor přes iOS nabídku sdílení na **iCloud Drive**.
+4. Spusťte **Kartičky** z plochy — aplikace poběží na celou obrazovku a plně offline (včetně PWA zkratky *„Naskenovat kartu“* přes `/?action=scan`).
 
 ---
 
 ## 🚀 Rychlý start pro vývojáře
 
-### Požadavky
-- **Node.js 20+** a `npm`
-
-### Instalace a spuštění
+Vyžaduje **Node.js 20+** a `npm`.
 
 ```bash
-# 1. Naklonování repozitáře
 git clone https://github.com/Andreyy05/CardHolder.git
 cd CardHolder
-
-# 2. Instalace závislostí
 npm install
-
-# 3. Vývojový server s HMR
-npm run dev
+npm run dev      # předvývojový skript copy-ocr + Vite HMR server
+npm test         # 14 testovacích sad (62 unit testů ve Vitestu)
+npm run build    # copy-ocr + tsc -b + produkční PWA build do dist/
+npm run preview  # lokální náhled produkčního buildu
 ```
 
-### Dostupné skripty
-
-| Příkaz | Popis |
-| :--- | :--- |
-| `npm run dev` | Spustí lokální vývojový server Vite |
-| `npm test` | Spustí všech 9 testovacích sad ve Vitestu (36 unit testů) |
-| `npm run test:watch` | Spustí Vitest v interaktivním watch režimu |
-| `npm run build` | Ověří typy (`tsc -b`), sestaví produkční bundle a vygeneruje Workbox Service Worker |
-| `npm run preview` | Spustí lokální server nad produkčním PWA buildem ze složky `dist/` |
-
-> **Poznámka ke kameře:** Prohlížeče povolují přístup ke kameře (`getUserMedia`) pouze na `http://localhost` nebo přes **HTTPS**. Pro testování skeneru na reálném telefonu použijte nasazenou HTTPS adresu (např. Vercel).
-
----
-
-## ☁️ Nasazení zdarma (HTTPS)
-
-Aplikace je čistě statická SPA/PWA bez serverových závislostí — nasazení zabere minutu a je zcela zdarma:
-
-- **Vercel (doporučeno):** Importujte repozitář na [vercel.com/new](https://vercel.com/new) → Framework Preset: `Vite`, Build Command: `npm run build`, Output Directory: `dist`. Soubor [`vercel.json`](vercel.json) s hlavičkami pro Service Worker je již připraven.
-- **Netlify:** *Add new site → Import an existing project* → Build command: `npm run build`, Publish directory: `dist`.
-- **GitHub Pages:** Nastavte v [`vite.config.ts`](vite.config.ts) `base: '/CardHolder/'`, sestavte `npm run build` a publikujte obsah `dist/` přes GitHub Actions (`actions/deploy-pages`).
+> **Poznámka k offline OCR:** Soubory Tesseract workeru, WASM jádra a jazykového modelu (`public/ocr/*`) se automaticky zkopírují z `node_modules` při `npm run dev` i `npm run build` pomocí [`scripts/copy-ocr-assets.mjs`](scripts/copy-ocr-assets.mjs). Do úvodní Workbox precache se nepřidávají — stahují se z vlastní domény až při prvním nahrání screenshotu a následně se uloží do `CacheFirst` cache `karticky-ocr`.
 
 ---
 
 ## 🏗️ Architektura a struktura projektu
 
-Těžké knihovny pro vykreslování a čtení kódů (`bwip-js/browser`, `@zxing/browser` i samotný `ScannerModal`) jsou **dynamicky code-splitnuté** a načítají se až ve chvíli potřeby (přičemž Workbox Service Worker všechny chunky na pozadí uloží do offline cache). První spuštění aplikace je tak okamžité a bez problikávání prázdného stavu.
-
 ```text
 CardHolder/
 ├── public/                 # PWA ikony (192, 512, maskable), apple-touch-icon.png, favicon.svg
-├── docs/                   # Rozšířená technická a uživatelská dokumentace
-│   ├── ARCHITECTURE.md     # Detailní popis architektury a Dexie v3 schématu
-│   ├── BARCODES.md         # Specifikace formátů kódů, skeneru a KARTICKY1 protokolu
-│   ├── DEPLOYMENT.md       # Návody pro Vercel, Netlify a GitHub Pages
-│   ├── FEATURES.md         # Přehled pokladních funkcí a iOS gest
-│   ├── IOS_GUIDE.md        # Safari PWA instalace a 4 vrstvy ochrany dat na iOS
-│   └── TESTING.md          # Přehled Vitest testů a QA checklist pro reálný iPhone
+├── scripts/                # copy-ocr-assets.mjs (příprava self-hosted /ocr souborů)
+├── docs/                   # Rozšířená dokumentace (FEATURES, BARCODES, IOS_GUIDE, DEPLOYMENT, TESTING, ARCHITECTURE)
 ├── src/
-│   ├── components/         # Modulární UI komponenty (Floating Island, WalletPassHeader,
-│   │                       #   FullscreenBarcodeModal, PhotoLightboxModal, CardContextMenu,
-│   │                       #   ScannerModal, ShareCardModal, pickery šablon, barev, štítků a fotek)
-│   ├── db/                 # Dexie IndexedDB (v1 -> v3 migrace), CRUD operace, storage.persist()
-│   ├── hooks/              # useWakeLock, useTheme, useInstallPrompt, useLongPress,
-│   │                       #   useObjectUrl, useViewMode (+ unit testy)
+│   ├── components/         # Modulární UI komponenty (Floating Island, WalletPassHeader, CardLocationBar,
+│   │                       #   NearbyCardsSection, StorageUsageCard, PreferencesSettingsCard,
+│   │                       #   FullscreenBarcodeModal, PhotoLightboxModal, ScannerModal, ShareCardModal…)
+│   ├── db/                 # Dexie IndexedDB schéma (v1 -> v3), CRUD, poloha karet, storage.persist()
+│   ├── hooks/              # useAppPreferences, useNearbyCards, useWakeLock, useTheme,
+│   │                       #   useInstallPrompt, useLongPress, useObjectUrl, useViewMode (+ testy)
 │   ├── i18n/               # Kompletní česká (cs) a anglická (en) lokalizace + test parity klíčů
-│   ├── lib/                # Validace a generování kódů, JSON zálohy, QR/URL sdílení,
-│   │                       #   82 českých obchodů, komprese fotek, kontrast barev, haptika (+ testy)
+│   ├── lib/                # barcode, imageScan, ocr, screenshotText, storeDetection, storeKeywords,
+│   │                       #   stores (205 obchodů), geo, storageUsage, backup, shareCard, image, colors, haptics (+ testy)
 │   ├── pages/              # HomePage, CardDetailPage, SettingsPage
 │   └── types/              # Sdílené TypeScript typy (SortMode, ViewMode, DetailViewTab)
 ├── CHANGELOG.md            # Historie verzí projektu
-├── vercel.json             # Konfigurace cache hlaviček pro PWA Service Worker
-└── vite.config.ts          # Vite 6 + Tailwind 4 + vite-plugin-pwa (Workbox)
+├── vercel.json             # Cache hlavičky pro PWA Service Worker
+└── vite.config.ts          # Vite 6 + Tailwind 4 + vite-plugin-pwa (Workbox + App Shortcuts)
 ```
-
----
-
-## 📚 Další dokumentace
-
-- [Přehled funkcí a pokladních iOS gest](docs/FEATURES.md)
-- [Podporované formáty kódů, skener s baterkou a sdílení](docs/BARCODES.md)
-- [Instalace na iPhone (Safari) a ochrana dat na iOS](docs/IOS_GUIDE.md)
-- [Nasazení zdarma s HTTPS (Vercel, Netlify, GitHub Pages)](docs/DEPLOYMENT.md)
-- [Architektura a modulární struktura projektu](docs/ARCHITECTURE.md)
-- [Testování a kontrolní seznam pro iPhone](docs/TESTING.md)
-- [Historie verzí (Changelog)](CHANGELOG.md)
 
 ---
 
 ## 🔒 Soukromí a bezpečnost
 
-- **0 % cloudu, 100 % lokálně:** Všechna čísla karet, poznámky i fotky zůstávají výhradně v `IndexedDB` vašeho prohlížeče.
-- **Žádná telemetrie:** Aplikace neobsahuje Google Analytics, Sentry, reklamní SDK ani žádné externí fonty či skripty — po prvním načtení nevytváří žádný síťový provoz.
+- **0 % cloudu, 100 % lokálně:** Karty, fotky líc–rub, zapamatovaná místa prodejen i rozpoznávání screenshotů (OCR) probíhají výhradně na vašem zařízení.
+- **Žádná telemetrie:** Aplikace neobsahuje žádné analytické skripty, reklamy ani externí fonty či API volání.
