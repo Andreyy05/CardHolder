@@ -5,17 +5,17 @@
 # Kartičky
 
 **Minimalistická, 100% offline PWA peněženka pro věrnostní karty a slevové kódy.**  
-Navržená v nativním iOS / Apple Wallet stylu pro okamžité ukázání kódu u pokladny na **2 klepnutí** — bez reklam, registrace, cloudu a jakéhokoliv sledování.
+Navržená v nativním iOS / Apple Wallet stylu pro okamžité ukázání kódu u pokladny — bez reklam, registrace, cloudu a jakéhokoliv sledování.
 
 [![React 19](https://img.shields.io/badge/React-19.0-149eca?style=flat-square&logo=react&logoColor=white)](https://react.dev)
 [![TypeScript 5.7](https://img.shields.io/badge/TypeScript-5.7-3178c6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org)
-[![Vite 6](https://img.shields.io/badge/Vite-6.4-646cff?style=flat-square&logo=vite&logoColor=white)](https://vite.dev)
+[![Vite 6](https://img.shields.io/badge/Vite-6.2-646cff?style=flat-square&logo=vite&logoColor=white)](https://vite.dev)
 [![Tailwind CSS 4](https://img.shields.io/badge/Tailwind_CSS-4.0-06b6d4?style=flat-square&logo=tailwindcss&logoColor=white)](https://tailwindcss.com)
 [![Dexie IndexedDB](https://img.shields.io/badge/IndexedDB-Dexie_4-f59e0b?style=flat-square)](https://dexie.org)
-[![Vitest](https://img.shields.io/badge/Tests-36_passed-16a34a?style=flat-square&logo=vitest&logoColor=white)](docs/TESTING.md)
+[![Vitest](https://img.shields.io/badge/Tests-62_passed-16a34a?style=flat-square&logo=vitest&logoColor=white)](docs/TESTING.md)
 [![PWA Offline](https://img.shields.io/badge/PWA-100%25_Offline-000000?style=flat-square)](https://web.dev/progressive-web-apps/)
 
-[Klíčové funkce](#-klíčové-funkce) • [iOS gesta u pokladny](#-ovládání-jednou-rukou-a-pokladní-gesta) • [Podporované kódy](#-podporované-čárové-a-2d-kódy) • [Instalace na iPhone](#-instalace-na-iphone-safari-pwa) • [Rychlý start](#-rychlý-start-pro-vývojáře) • [Nasazení](#-nasazení-zdarma-https)
+[Klíčové funkce](#-klíčové-funkce) • [Gesta u pokladny](#-ovládání-jednou-rukou-a-pokladní-gesta) • [Podporované kódy](#-podporované-čárové-a-2d-kódy) • [Instalace na iPhone](#-instalace-na-iphone-safari-pwa) • [Rychlý start](#-rychlý-start-pro-vývojáře) • [Architektura](#-architektura-a-struktura-projektu)
 
 </div>
 
@@ -23,31 +23,36 @@ Navržená v nativním iOS / Apple Wallet stylu pro okamžité ukázání kódu 
 
 ## Proč Kartičky?
 
-Většina aplikací na věrnostní karty je přeplněná letáky, vyžaduje vytvoření účtu, posílá nákupní chování na servery třetích stran a u pokladny bez signálu selhává. **Kartičky** dělají přesně jednu věc — uchovávají vaše karty **výhradně v paměti telefonu** a zobrazí ostrý čárový či QR kód pod 1 sekundu i v režimu letadlo.
+Běžné aplikace na věrnostní karty bývají přeplněné reklamou, vyžadují účet, sbírají data o nákupech a v obchodě bez signálu často selhávají. **Kartičky** ukládají veškerá data **výhradně do IndexedDB vašeho telefonu** a zobrazí ostrý kód pod 1 sekundu i v režimu letadlo.
 
 ---
 
 ## ✨ Klíčové funkce
 
-### 🪪 Apple Wallet design & přehlednost
-- **Mřížka nebo skládaný štos (*Apple Wallet Stack*)** — přepínejte jedním klepnutím mezi dvousloupcovou mřížkou a kartami naskládanými pod sebou.
-- **Chytré řazení podle reálného používání** — oblíbené karty vždy nahoře, řazení podle *Nejčastěji používaných* (`usageCount`), *Naposledy použitých* nebo *Abecedně (A–Z)*.
-- **Štítky a okamžité filtrování** — *Potraviny, Drogerie, Lékárna, Sport, Dům & Zahrada, Elektronika, Oblečení, Tankování, Jídlo & Káva* i vlastní štítky.
-- **Nativní iOS Liquid Glass estetika** — pravá OLED černá (`#000000`) v tmavém režimu, čistá `#f2f2f7` ve světlém režimu, respektování `safe-area-inset` a plovoucí spodní ostrůvek (*Floating Island*).
+### 🪪 Apple Wallet vzhled & chytrá organizace
+- **Mřížka (1 nebo 2 sloupce) i skládaný štos (*Apple Wallet Stack*)** — přepínejte rozložení jedním klepnutím a v Nastavení si zvolte kompaktní dvousloupcový nebo velký jednosloupcový přehled.
+- **Řazení podle reálného používání** — oblíbené karty vždy nahoře, řazení podle *Nejčastěji používaných* (`usageCount`), *Nedávno použitých* nebo *Abecedně (A–Z)*.
+- **Štítky a okamžité vyhledávání** — *Potraviny, Drogerie, Lékárna, Sport, Dům & Zahrada, Elektronika, Oblečení, Tankování, Jídlo & Káva* i vlastní štítky; všechny vstupy mají `16 px` písmo, takže iOS Safari při psaní nezazoomuje.
+- **Nativní iOS Liquid Glass estetika** — pravá OLED černá (`#000000`) v tmavém režimu, `#f2f2f7` ve světlém režimu, plovoucí spodní ostrůvek (*Floating Island*) a plynulá fyzika animací respektující iOS volbu *Omezit pohyb*.
 
 ### ⚡ Pokladní režim bez kompromisů
-- **Fullscreen kód na 1 klepnutí (90° na šířku)** — klepnutím na kód se otevře čistě bílý celoobrazovkový režim; 1D čárové kódy se automaticky otočí o 90°, aby je starší laserové čtečky přečetly okamžitě i přes ochranné sklo.
-- **Screen Wake Lock API** — displej zůstává při otevřené kartě rozsvícený, doplněný o připomínku zvýšení jasu a kopírování čísla jedním klepnutím.
-- **Fotky přední a zadní strany s lupou (1× / 2×)** — ideální pro razítkové kartičky, permanentky nebo průkazky bez čárového kódu (ukládáno komprimovaně jako JPEG `Blob` přímo v IndexedDB).
+- **Fullscreen kód (90° na šířku)** — klepnutím na kód (nebo volitelně hned při otevření karty) se zobrazí čistě bílý celoobrazovkový režim; 1D čárové kódy se automaticky otočí o 90° pro okamžité přečtení laserovými čtečkami.
+- **Screen Wake Lock & haptická odezva** — volitelné přepínače v Nastavení pro udržení rozsvíceného displeje a jemnou vibrační odezvu.
+- **Fotky přední a zadní strany s 1× / 2× lupou** — komprimované JPEG `Blob` snímky přímo v IndexedDB pro razítkové kartičky a průkazy bez čárového kódu.
 
-### 🇨🇿 82 šablon českých obchodů & chytré skenování
-- **Okamžité předvyplnění** — *Lidl Plus, Albert, BILLA, Tesco Clubcard, Kaufland Card, PENNY, Globus, makro, dm, ROSSMANN, Teta, Dr.Max, BENU, IKEA Family, OBI, HORNBACH, BAUHAUS, Decathlon, Sportisimo, Alza, DATART, H&M, Deichmann, Baťa, ORLEN, MOL, Shell, Starbucks, Knihy Dobrovský, Super zoo* a desítky dalších.
-- **Automatické našeptávání při psaní** — i když nepoužijete seznam šablon a napíšete název ručně (klidně bez diakritiky, např. `bata` nebo `zabka`), aplikace automaticky spáruje barvu a kategorii obchodu.
-- **Hardwarový skener + Baterka (`torch`)** — využívá nativní `BarcodeDetector` API s automatickým fallbackem na `@zxing/browser`, přisvícení bleskem v šeru i dekódování kódu ze screenshotu. Automaticky rozpozná formát kódu bez ručního nastavování.
+### 🇨🇿 205 šablon obchodů, skener & screenshoty z Klarny (offline OCR)
+- **205 přednastavených českých i zahraničních značek** — *Lidl Plus, Albert, BILLA, Tesco, Kaufland, PENNY, Globus, dm, ROSSMANN, Dr.Max, BENU, IKEA, OBI, Alza, Decathlon, TchiboCard, BANDI Vamos, BestDrive, ČD In Karta, MultiSport* a desítky dalších.
+- **Import ze screenshotu (Klarna, Apple Wallet…) s offline OCR** — při nahrání screenshotu aplikace přečte kód ve vícepásmovém režimu (včetně tmavého režimu přes `InvertedLuminanceSource`) a pomocí lokálního `tesseract.js` (včetně invertované hlavičky a tolerance překlepů) automaticky rozpozná obchod i záložní číslo karty.
+- **Hardwarový skener s baterkou (`torch`)** — kombinuje nativní `BarcodeDetector` API s `@zxing/browser` a rozpoznává obchody i z URL v QR/Aztec kódech nebo prefixů 1D karet.
 
-### 🔗 Sdílení jedné karty & vícevrstvá ochrana dat na iOS
-- **Sdílení konkrétní karty odkazem i QR kódem** — předejte partnerovi jednu kartičku přes iMessage / AirDrop / WhatsApp (`/?import=KARTICKY1:...`) nebo naskenováním QR kódu z displeje na displej.
-- **Ochrana proti promazání úložiště v iOS Safari** — automatické vyžádání `navigator.storage.persist()`, export/import kompletní JSON zálohy (včetně fotek) přes nativní iOS Share Sheet přímo do **Soubory / iCloud Drive**, 30denní připomínka zálohy a rychlá obnova při prázdné peněžence.
+### 📍 Offline doporučování podle polohy („Poblíž vás“)
+- **100% soukromé učení míst** — při otevření nebo přidání karty v obchodě si aplikace lokálně uloží polohu prodejny (nebo ji lze kdykoliv připnout jedním klepnutím přímo v detailu karty tlačítkem *Uložit polohu prodejny*).
+- **Sekce „Poblíž vás“** — při příchodu do 150 m od zapamatované prodejny zobrazí odpovídající karty hned nahoře nad vyhledáváním. Poloha nikdy neopouští zařízení.
+
+### 🔗 Sdílení, zálohování a přehled úložiště
+- **Sdílení jedné karty odkazem i QR kódem** — předání konkrétní kartičky přes iMessage / AirDrop / WhatsApp (`/?import=KARTICKY1:...`) nebo z displeje na displej.
+- **4vrstvá ochrana dat na iOS** — `navigator.storage.persist()`, kompletní JSON záloha (včetně fotek a zapamatovaných míst) přes iOS Share Sheet na iCloud Drive, 30denní připomínka a rychlá obnova.
+- **Přehled využitého místa v Nastavení** — iOS segmentovaný ukazatel (`navigator.storage.estimate()`) rozdělený na data karet, fotky líc–rub a offline OCR cache s možností jejího smazání.
 
 ---
 
@@ -55,11 +60,11 @@ Většina aplikací na věrnostní karty je přeplněná letáky, vyžaduje vytv
 
 | Gesto / Akce | Co udělá |
 | :--- | :--- |
-| **Klepnutí na čárový / QR kód** | Otevře celoobrazovkový bílý pokladní režim (u 1D kódů otočený o **90° na šířku**) |
-| **Stažení prstem dolů (*Swipe-to-dismiss*)** | Plynule zavře otevřený detail karty nebo spodní formulář bez sahání do horního rohu |
-| **Dlouhé podržení tlačítka `+` v ostrůvku** | Přeskočí formulář a **okamžitě spustí kameru skeneru** pro rychlé přidání karty |
-| **Dlouhé podržení kartičky na ploše** | Otevře plovoucí iOS kontextové menu (*Oblíbené, Sdílet kartu, Upravit, Smazat*) |
-| **Klepnutí na fotku líc / rub** | Otevře fullscreen prohlížeč fotky s přepínáním přiblížení **1× / 2×** |
+| **Klepnutí na čárový / QR kód** | Zvětší kód na celý bílý displej (u 1D kódů otočený o **90° na šířku**) |
+| **Stažení prstem dolů (*Swipe-to-dismiss*)** | Zavře detail karty (tažením za horní lištu nebo barevnou kartu) i formulář |
+| **Dlouhé podržení tlačítka `+` v ostrůvku** | Přeskočí formulář a **okamžitě spustí kameru skeneru** |
+| **Dlouhé podržení kartičky na ploše** | Otevře iOS kontextové menu (*Oblíbené, Sdílet, Upravit, Smazat*) |
+| **Klepnutí na fotku líc / rub** | Otevře fullscreen prohlížeč fotky s přiblížením **1× / 2×** |
 
 ---
 
