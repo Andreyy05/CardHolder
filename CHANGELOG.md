@@ -2,6 +2,19 @@
 
 Všechny podstatné změny projektu **Kartičky** jsou zdokumentovány v tomto souboru.
 
+## [1.5.0] - 2026-12-26
+
+### Přidáno
+- **Offline OCR pro screenshoty z Klarny**: Vícepásmové dekódování v plném rozlišení (`GlobalHistogramBinarizer` + `InvertedLuminanceSource`) a lokální `tesseract.js` OCR (včetně invertované hlavičky a 1-znakové tolerance překlepů) pro automatické rozpoznání obchodu i čísla karty.
+- **205 obchodů v šablonách**: Přidáno dalších 123 značek včetně *TchiboCard, BANDI Vamos, BestDrive, Zara, Reserved, Nike, adidas, MultiSport, Rohlík.cz, RegioJet, PID Lítačka*.
+- **Ukazatel obsazeného místa v Nastavení**: Rozpad využití úložiště na karty, fotky líc–rub a offline OCR cache s možností jejího vymazání.
+- **Pokladní a zobrazovací předvolby**: Přepínač 1/2 sloupce v mřížce, automatické otevírání fullscreen kódu po klepnutí, vypnutí/zapnutí Wake Locku a haptické odezvy.
+- **1 klepnutí pro uložení polohy**: Tlačítko *Uložit polohu prodejny* přímo při otevření karty (automaticky aktivuje doporučování podle polohy).
+
+### Opraveno
+- Nastaveno `16 px` písmo u všech vstupních polí, aby iOS Safari při psaní nezazoomovalo.
+- Zrychlené pružiny animací, `layout="position"` na kartách a tiché přednačtení `bwip-js` na pozadí.
+
 ## [1.4.0] - 2026-12-25
 
 ### Přidáno
