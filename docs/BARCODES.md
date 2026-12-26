@@ -27,6 +27,10 @@ Uživatel nemusí formát vybírat ručně — aplikace jej určí ze skeneru ne
 
 Pokud zadní kamera telefonu podporuje režim `torch`, zobrazí se přímo v náhledu tlačítko **Baterka** pro přisvícení v šeru.
 
+## Čtení screenshotů (Klarna, Apple Wallet) a offline OCR
+
+Při nahrání obrázku nebo screenshotu (`imageScan.ts`) probíhá dekódování v plném rozlišení (`4096 px`) bez vyhlazení přes `HybridBinarizer`, `GlobalHistogramBinarizer` i `InvertedLuminanceSource` na celém snímku a středových výřezech. Pokud se obchod nepozná ze samotného kódu, spustí se lokální `tesseract.js` OCR (ve dvou průchodech včetně invertované horní hlavičky) a spáruje se s 205 šablonami obchodů.
+
 ## Sdílení jedné karty (QR kód i přímý odkaz)
 
 V detailu karty (nebo z kontextového menu na domovské obrazovce) lze sdílet konkrétní kartu dvěma způsoby:
